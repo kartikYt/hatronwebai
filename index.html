@@ -240,6 +240,8 @@
 
       subscribe(onExams, onSubs) {
         if (cloudMode === "gsheet") {
+          let lastExamsJson = null;
+          let lastSubsJson = null;
           const pullRemote = async () => {
             try {
               const data = await callGoogleScript("getAll");
@@ -247,8 +249,16 @@
               const subs = Array.isArray(data.submissions) ? data.submissions : [];
               exams.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
               subs.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
-              onExams(exams);
-              onSubs(subs);
+              const examsJson = JSON.stringify(exams);
+              const subsJson = JSON.stringify(subs);
+              if (examsJson !== lastExamsJson) {
+                lastExamsJson = examsJson;
+                onExams(exams);
+              }
+              if (subsJson !== lastSubsJson) {
+                lastSubsJson = subsJson;
+                onSubs(subs);
+              }
             } catch (err) {
               console.warn("Google Sheet poll failed:", err);
             }
@@ -387,6 +397,8 @@
       ready: false,
       session: null, // { role, id, name }
       loginRole: "teacher",
+      loginId: "",
+      loginPass: "",
       loginShowPass: false,
       loginError: "",
       timeOffset: 0,
@@ -407,6 +419,16 @@
       evaluating: false,
       evalStep: "",
       showAuditLog: false,
+      draftExam: {
+        title: "",
+        subject: "Mathematics (Class XII)",
+        maxMarks: "80",
+        start: "",
+        end: "",
+        instructions: "1. All questions are compulsory.\n2. Write neat step-by-step solutions.\n3. Upload clear photos before the timer ends.",
+        purgeQp: true,
+        purgeAk: false
+      },
       draftQpFile: null,
       draftAkFile: null
     };
@@ -1310,12 +1332,12 @@ HARD GRADING RULES:
               </div>
 
               <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
-                <input id="login-id" type="text" required placeholder="${
+                <input id="login-id" type="text" required value="${esc(state.loginId)}" oninput="state.loginId=this.value" placeholder="${
                   state.loginRole === "teacher" ? "Teacher ID (204)" : "Student ID (3245)"
                 }" class="input-glass-pill w-full px-5 py-3 text-sm placeholder:text-[#94A3B8]/70" />
 
                 <div class="relative">
-                  <input id="login-pass" type="${state.loginShowPass ? "text" : "password"}" required placeholder="Passcode" class="input-glass-pill w-full px-5 pr-12 py-3 text-sm placeholder:text-[#94A3B8]/70" />
+                  <input id="login-pass" type="${state.loginShowPass ? "text" : "password"}" required value="${esc(state.loginPass)}" oninput="state.loginPass=this.value" placeholder="Passcode" class="input-glass-pill w-full px-5 pr-12 py-3 text-sm placeholder:text-[#94A3B8]/70" />
                   <button type="button" onclick="toggleLoginPass()" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-[#00C6FF] cursor-pointer">${state.loginShowPass ? "Hide" : "Show"}</button>
                 </div>
 
@@ -1371,38 +1393,38 @@ HARD GRADING RULES:
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="md:col-span-2">
                   <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Exam Title</label>
-                  <input id="ex-title" type="text" required placeholder="e.g. CBSE Pre-Board Mathematics Set A" class="input-glass w-full px-4 py-2.5 text-sm" />
+                  <input id="ex-title" type="text" required value="${esc(state.draftExam.title)}" oninput="state.draftExam.title=this.value" placeholder="e.g. CBSE Pre-Board Mathematics Set A" class="input-glass w-full px-4 py-2.5 text-sm" />
                 </div>
                 <div>
                   <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Subject</label>
-                  <input id="ex-subject" type="text" required value="Mathematics (Class XII)" class="input-glass w-full px-4 py-2.5 text-sm" />
+                  <input id="ex-subject" type="text" required value="${esc(state.draftExam.subject)}" oninput="state.draftExam.subject=this.value" class="input-glass w-full px-4 py-2.5 text-sm" />
                 </div>
                 <div>
                   <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Max Marks</label>
-                  <input id="ex-marks" type="number" required value="80" min="1" max="200" class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
+                  <input id="ex-marks" type="number" required value="${esc(state.draftExam.maxMarks)}" oninput="state.draftExam.maxMarks=this.value" min="1" max="200" class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
                 </div>
                 <div>
                   <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Start Date &amp; Time</label>
-                  <input id="ex-start" type="datetime-local" required class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
+                  <input id="ex-start" type="datetime-local" required value="${esc(state.draftExam.start)}" oninput="state.draftExam.start=this.value" class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
                 </div>
                 <div>
                   <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">End Date &amp; Time</label>
-                  <input id="ex-end" type="datetime-local" required class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
+                  <input id="ex-end" type="datetime-local" required value="${esc(state.draftExam.end)}" oninput="state.draftExam.end=this.value" class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
                 </div>
               </div>
 
               <div>
                 <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Special Instructions</label>
-                <textarea id="ex-inst" rows="3" class="input-glass w-full px-4 py-2.5 text-sm">1. All questions are compulsory.\n2. Write neat step-by-step solutions.\n3. Upload clear photos before the timer ends.</textarea>
+                <textarea id="ex-inst" rows="3" oninput="state.draftExam.instructions=this.value" class="input-glass w-full px-4 py-2.5 text-sm">${esc(state.draftExam.instructions)}</textarea>
               </div>
 
               <div class="p-4 rounded-2xl bg-[#050F1E]/70 border border-[#FF5C77]/35 space-y-2 text-xs">
                 <label class="flex items-center gap-2.5 cursor-pointer">
-                  <input id="ex-purge-qp" type="checkbox" checked class="w-4 h-4 accent-[#00F5A0]" />
+                  <input id="ex-purge-qp" type="checkbox" ${state.draftExam.purgeQp ? "checked" : ""} onchange="state.draftExam.purgeQp=this.checked" class="w-4 h-4 accent-[#00F5A0]" />
                   <span><strong>Auto-Delete Question Paper PDF</strong> immediately after student attempt</span>
                 </label>
                 <label class="flex items-center gap-2.5 cursor-pointer">
-                  <input id="ex-purge-ak" type="checkbox" class="w-4 h-4 accent-[#00C6FF]" />
+                  <input id="ex-purge-ak" type="checkbox" ${state.draftExam.purgeAk ? "checked" : ""} onchange="state.draftExam.purgeAk=this.checked" class="w-4 h-4 accent-[#00C6FF]" />
                   <span>Also Auto-Delete Answer Key PDF after Gemini AI finishes grading</span>
                 </label>
               </div>
@@ -1828,29 +1850,33 @@ HARD GRADING RULES:
     window.toggleLoginPass = () => { state.loginShowPass = !state.loginShowPass; render(); };
     window.quickFill = (r) => {
       state.loginRole = r;
+      state.loginId = DEMO_CREDENTIALS[r].id;
+      state.loginPass = DEMO_CREDENTIALS[r].passcode;
       state.loginError = "";
       render();
-      document.getElementById("login-id").value = DEMO_CREDENTIALS[r].id;
-      document.getElementById("login-pass").value = DEMO_CREDENTIALS[r].passcode;
     };
+
     window.handleLoginSubmit = (e) => {
       e.preventDefault();
-      const id = document.getElementById("login-id").value.trim();
-      const pass = document.getElementById("login-pass").value.trim();
+      const id = (document.getElementById("login-id")?.value ?? state.loginId).trim();
+      const pass = (document.getElementById("login-pass")?.value ?? state.loginPass).trim();
       const target = DEMO_CREDENTIALS[state.loginRole];
       if (id === target.id && pass === target.passcode) {
         state.session = { role: state.loginRole, id: target.id, name: target.name };
         state.loginError = "";
         render();
       } else {
-        state.loginError = `Invalid credentials. Use ID "${target.id}" & Passcode "${target.passcode}".`;
+        state.loginError = `Invalid ${state.loginRole} credentials. Use ID "${target.id}" & Passcode "${target.passcode}".`;
         render();
       }
     };
+
     window.logout = () => {
       state.session = null;
       state.activeExam = null;
+      state.candidateDetails = null;
       state.selectedReport = null;
+      showToast("Signed out of examination portal.", "info");
       render();
     };
 
@@ -1903,9 +1929,22 @@ HARD GRADING RULES:
         autoPurgeQp: document.getElementById("ex-purge-qp").checked,
         autoPurgeAk: document.getElementById("ex-purge-ak").checked,
         pdfPurged: false,
+        pdfPurgedAt: null,
+        pdfPurgedAfterStudent: null,
+        akPurged: false,
         createdAt: Date.now()
       });
 
+      state.draftExam = {
+        title: "",
+        subject: "Mathematics (Class XII)",
+        maxMarks: "80",
+        start: "",
+        end: "",
+        instructions: "1. All questions are compulsory.\n2. Write neat step-by-step solutions.\n3. Upload clear photos before the timer ends.",
+        purgeQp: true,
+        purgeAk: false
+      };
       state.draftQpFile = null;
       state.draftAkFile = null;
       state.teacherTab = "manage";
@@ -2155,11 +2194,26 @@ HARD GRADING RULES:
     // =========================================================================
     // 11. BOOTSTRAP (ONLINE TIME SYNC + CLOUD INIT)
     // =========================================================================
+    function shouldSkipBackgroundRender() {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+      if (!state.session) return true;
+      if (state.session.role === "teacher" && state.teacherTab === "create") return true;
+      if (state.activeExam) return true;
+      return false;
+    }
+
     async function boot() {
       await Store.init();
       Store.subscribe(
-        (exams) => { state.exams = exams; render(); },
-        (subs) => { state.submissions = subs; render(); }
+        (exams) => {
+          state.exams = exams;
+          if (state.ready && !shouldSkipBackgroundRender()) render();
+        },
+        (subs) => {
+          state.submissions = subs;
+          if (state.ready && !shouldSkipBackgroundRender()) render();
+        }
       );
       state.ready = true;
       render();
