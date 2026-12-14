@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBSE AI Digital Evaluation Portal</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- PDF.js (Chrome-Safe Canvas PDF Renderer) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- jsPDF & AutoTable (Printable Report Generator) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    .font-display { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Dark Midnight-Navy Brick Wall Texture */
+    .bg-brick-wall {
+      background-color: #050B14;
+      background-image:
+        linear-gradient(335deg, rgba(11, 26, 48, 0.72) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(9, 21, 38, 0.8) 23px, transparent 23px),
+        linear-gradient(335deg, rgba(11, 26, 48, 0.72) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(9, 21, 38, 0.8) 23px, transparent 23px);
+      background-size: 58px 58px;
+      background-position: 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+    }
+
+    /* Overhead Warm Amber Spotlight Cone */
+    .spotlight-cone {
+      background: radial-gradient(
+        ellipse 420px 260px at 50% 0%,
+        rgba(255, 224, 163, 0.34) 0%,
+        rgba(255, 184, 77, 0.16) 35%,
+        rgba(0, 198, 255, 0.05) 65%,
+        transparent 100%
+      );
+    }
+
+    /* Frosted Dark-Navy Glassmorphism Card */
+    .glass-card {
+      background: rgba(8, 22, 44, 0.74);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 198, 255, 0.35);
+      box-shadow:
+        0 0 40px rgba(0, 140, 255, 0.2),
+        inset 0 1px 0 rgba(255, 224, 163, 0.22),
+        0 20px 50px rgba(2, 6, 15, 0.65);
+    }
+
+    .glass-card-subtle {
+      background: rgba(8, 22, 44, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 198, 255, 0.22);
+      box-shadow: 0 8px 30px rgba(2, 6, 15, 0.45);
+    }
+
+    /* Signature Cyan-to-Mint Gradient Text */
+    .text-neon-gradient {
+      background: linear-gradient(90deg, #00C6FF 0%, #00F5A0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Signature Cyan-to-Mint Full-Pill CTA Button */
+    .btn-neon-pill {
+      background: linear-gradient(90deg, #00C6FF 0%, #00F5A0 100%);
+      color: #041320;
+      font-weight: 700;
+      border-radius: 9999px;
+      box-shadow: 0 0 22px rgba(0, 220, 210, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-neon-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 32px rgba(0, 245, 160, 0.55);
+      filter: brightness(1.05);
+    }
+    .btn-neon-pill:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Secondary Glass Pill Button */
+    .btn-glass-pill {
+      background: rgba(10, 28, 54, 0.68);
+      color: #F8FAFC;
+      border: 1px solid rgba(0, 198, 255, 0.32);
+      border-radius: 9999px;
+      transition: all 0.15s ease;
+    }
+    .btn-glass-pill:hover:not(:disabled) {
+      background: rgba(0, 198, 255, 0.14);
+      border-color: rgba(0, 245, 160, 0.55);
+    }
+    .btn-glass-pill:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Pill & Rounded Glass Inputs */
+    .input-glass-pill {
+      background: rgba(5, 15, 30, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #F8FAFC;
+      border-radius: 9999px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-glass-pill:focus {
+      outline: none;
+      border-color: #00C6FF;
+      box-shadow: 0 0 0 3px rgba(0, 198, 255, 0.18);
+    }
+
+    .input-glass {
+      background: rgba(5, 15, 30, 0.62);
+      border: 1px solid rgba(0, 198, 255, 0.25);
+      color: #F8FAFC;
+      border-radius: 0.875rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-glass:focus {
+      outline: none;
+      border-color: #00F5A0;
+      box-shadow: 0 0 0 3px rgba(0, 245, 160, 0.15);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #050B14; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 198, 255, 0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 245, 160, 0.5); }
+  </style>
+</head>
+
+<body class="min-h-screen bg-brick-wall text-[#F8FAFC] font-display flex flex-col relative overflow-x-hidden">
+  <!-- App Root -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50 max-w-md pointer-events-none"></div>
+
+  <!-- Modal Container -->
+  <div id="modal-root"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ZERO-FIREBASE CONFIGURATION (GEMINI AI + OPTIONAL FREE GOOGLE SHEET SYNC)
+    // =========================================================================
+    const PORTAL_CONFIG = {
+      // Your Gemini API Key (editable anytime inside the website via Settings)
+      geminiApiKey: "AQ.Ab8RN6KXTGL2clNdrWrFodLJZJuEmGo3Xpwh955jW7m5bW9ZRw",
+
+      // Live Google Apps Script Web App URL (Google Sheet + Drive PDF Vault Sync)
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbw9M1LfZxSTHYkTNoIJ0o2kKuWhAKEaCKbtkMw-oDiB9g0ApoXNACYP9QKJjSp0tSqWVw/exec"
+    };
+
+    const DEMO_CREDENTIALS = {
+      teacher: { id: "204", passcode: "teacher", name: "CBSE Examiner (ID: 204)" },
+      student: { id: "3245", passcode: "parents", name: "CBSE Student (ID: 3245)" }
+    };
+
+    const MAX_PDF_BYTES = 700 * 1024; // 700KB safety limit for fast loading
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // =========================================================================
+    // 2. RUNTIME CONFIG RESOLVER (NO FIREBASE, NO USER AUTHENTICATION)
+    // =========================================================================
+    function getSavedUserConfig() {
+      try {
+        return JSON.parse(localStorage.getItem("cbse_portal_user_config") || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function getActiveGeminiKey() {
+      const saved = getSavedUserConfig();
+      if (saved.geminiApiKey && saved.geminiApiKey.trim()) return saved.geminiApiKey.trim();
+      if (PORTAL_CONFIG.geminiApiKey && PORTAL_CONFIG.geminiApiKey.trim()) {
+        return PORTAL_CONFIG.geminiApiKey.trim();
+      }
+      return "";
+    }
+
+    function getActiveScriptUrl() {
+      const saved = getSavedUserConfig();
+      if (saved.googleScriptUrl && saved.googleScriptUrl.trim()) return saved.googleScriptUrl.trim();
+      if (PORTAL_CONFIG.googleScriptUrl && PORTAL_CONFIG.googleScriptUrl.trim()) {
+        return PORTAL_CONFIG.googleScriptUrl.trim();
+      }
+      return "";
+    }
+
+    // =========================================================================
+    // 3. ZERO-FIREBASE STORAGE ENGINE (LOCAL BROWSER VAULT OR GOOGLE APPS SCRIPT)
+    // =========================================================================
+    let cloudMode = "local"; // "gsheet" | "local"
+
+    function openLocalIdb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("cbse_portal_local_vault", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("files")) {
+            db.createObjectStore("files", { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function callGoogleScript(action, payload = {}) {
+      const url = getActiveScriptUrl();
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, payload })
+      });
+      if (!res.ok) throw new Error("Google Sheet Sync error (" + res.status + ")");
+      return await res.json();
+    }
+
+    const Store = {
+      async init() {
+        cloudMode = getActiveScriptUrl() ? "gsheet" : "local";
+        return cloudMode;
+      },
+
+      subscribe(onExams, onSubs) {
+        if (cloudMode === "gsheet") {
+          const pullRemote = async () => {
+            try {
+              const data = await callGoogleScript("getAll");
+              const exams = Array.isArray(data.exams) ? data.exams : [];
+              const subs = Array.isArray(data.submissions) ? data.submissions : [];
+              exams.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              subs.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+              onExams(exams);
+              onSubs(subs);
+            } catch (err) {
+              console.warn("Google Sheet poll failed:", err);
+            }
+          };
+          pullRemote();
+          window.addEventListener("cbse-sync-now", pullRemote);
+          setInterval(pullRemote, 15000);
+        } else {
+          const loadLocal = () => {
+            const exams = JSON.parse(localStorage.getItem("cbse_local_exams") || "[]");
+            const subs = JSON.parse(localStorage.getItem("cbse_local_subs") || "[]");
+            exams.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            subs.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+            onExams(exams);
+            onSubs(subs);
+          };
+          loadLocal();
+          window.addEventListener("cbse-local-update", loadLocal);
+        }
+      },
+
+      async saveFile(type, fileName, base64) {
+        if (cloudMode === "gsheet") {
+          const res = await callGoogleScript("saveFile", { type, fileName, base64 });
+          return res.id;
+        }
+        const id = "file_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        const db = await openLocalIdb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("files", "readwrite");
+          tx.objectStore("files").put({ id, type, fileName, base64, createdAt: Date.now() });
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        return id;
+      },
+
+      async getFile(fileId) {
+        if (!fileId) return null;
+        if (cloudMode === "gsheet") {
+          const res = await callGoogleScript("getFile", { id: fileId });
+          return res.file || null;
+        }
+        const db = await openLocalIdb();
+        return new Promise((resolve) => {
+          const tx = db.transaction("files", "readonly");
+          const req = tx.objectStore("files").get(fileId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      },
+
+      async deleteFile(fileId) {
+        if (!fileId) return;
+        if (cloudMode === "gsheet") {
+          await callGoogleScript("deleteFile", { id: fileId }).catch(() => {});
+          return;
+        }
+        const db = await openLocalIdb();
+        await new Promise((resolve) => {
+          const tx = db.transaction("files", "readwrite");
+          tx.objectStore("files").delete(fileId);
+          tx.oncomplete = resolve;
+          tx.onerror = resolve;
+        });
+      },
+
+      async addExam(data) {
+        const id = "exam_" + Date.now();
+        if (cloudMode === "gsheet") {
+          await callGoogleScript("addExam", { id, ...data });
+          window.dispatchEvent(new Event("cbse-sync-now"));
+          return id;
+        }
+        const exams = JSON.parse(localStorage.getItem("cbse_local_exams") || "[]");
+        exams.unshift({ id, ...data });
+        localStorage.setItem("cbse_local_exams", JSON.stringify(exams));
+        window.dispatchEvent(new Event("cbse-local-update"));
+        return id;
+      },
+
+      async updateExam(examId, updates) {
+        if (cloudMode === "gsheet") {
+          await callGoogleScript("updateExam", { id: examId, updates });
+          window.dispatchEvent(new Event("cbse-sync-now"));
+          return;
+        }
+        const exams = JSON.parse(localStorage.getItem("cbse_local_exams") || "[]");
+        const next = exams.map((e) => (e.id === examId ? { ...e, ...updates } : e));
+        localStorage.setItem("cbse_local_exams", JSON.stringify(next));
+        window.dispatchEvent(new Event("cbse-local-update"));
+      },
+
+      async deleteExam(examId) {
+        if (cloudMode === "gsheet") {
+          await callGoogleScript("deleteExam", { id: examId });
+          window.dispatchEvent(new Event("cbse-sync-now"));
+          return;
+        }
+        const exams = JSON.parse(localStorage.getItem("cbse_local_exams") || "[]");
+        localStorage.setItem("cbse_local_exams", JSON.stringify(exams.filter((e) => e.id !== examId)));
+        window.dispatchEvent(new Event("cbse-local-update"));
+      },
+
+      async addSubmission(data) {
+        const id = "sub_" + Date.now();
+        const created = { id, ...data };
+        if (cloudMode === "gsheet") {
+          await callGoogleScript("addSubmission", created);
+          window.dispatchEvent(new Event("cbse-sync-now"));
+          return created;
+        }
+        const subs = JSON.parse(localStorage.getItem("cbse_local_subs") || "[]");
+        subs.unshift(created);
+        localStorage.setItem("cbse_local_subs", JSON.stringify(subs));
+        window.dispatchEvent(new Event("cbse-local-update"));
+        return created;
+      },
+
+      async deleteSubmission(subId) {
+        if (cloudMode === "gsheet") {
+          await callGoogleScript("deleteSubmission", { id: subId });
+          window.dispatchEvent(new Event("cbse-sync-now"));
+          return;
+        }
+        const subs = JSON.parse(localStorage.getItem("cbse_local_subs") || "[]");
+        localStorage.setItem("cbse_local_subs", JSON.stringify(subs.filter((s) => s.id !== subId)));
+        window.dispatchEvent(new Event("cbse-local-update"));
+      }
+    };
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      ready: false,
+      session: null, // { role, id, name }
+      loginRole: "teacher",
+      loginShowPass: false,
+      loginError: "",
+      timeOffset: 0,
+      timeSynced: false,
+      nowMs: Date.now(),
+      exams: [],
+      submissions: [],
+      teacherTab: "manage", // manage | create | submissions
+      analyticsFilter: "ALL",
+      confirmDeleteSubId: null,
+      selectedReport: null,
+      activeExam: null,
+      candidateDetails: null,
+      examQpBase64: null,
+      examAkBase64: null,
+      examLoadingPdf: false,
+      handwrittenPages: [],
+      evaluating: false,
+      evalStep: "",
+      showAuditLog: false,
+      draftQpFile: null,
+      draftAkFile: null
+    };
+
+    // =========================================================================
+    // 5. UTILITY HELPERS
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message, type = "info") {
+      const root = document.getElementById("toast-root");
+      const cls =
+        type === "error"
+          ? "bg-[#2A0B14]/95 border-[#FF5C77]/60 text-[#FF5C77]"
+          : type === "success"
+          ? "bg-[#06241F]/95 border-[#00F5A0]/60 text-[#00F5A0]"
+          : "bg-[#08162C]/95 border-[#00C6FF]/60 text-[#00C6FF]";
+      root.innerHTML = `
+        <div class="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl backdrop-blur-xl border text-xs font-semibold shadow-2xl ${cls}">
+          <span class="text-[#F8FAFC]">${esc(message)}</span>
+          <button onclick="document.getElementById('toast-root').innerHTML=''" class="ml-2 text-[#94A3B8] hover:text-white cursor-pointer">✕</button>
+        </div>
+      `;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        root.innerHTML = "";
+      }, 4800);
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function formatShortDate(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+    }
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return "00:00:00";
+      const total = Math.floor(ms / 1000);
+      const d = Math.floor(total / 86400);
+      const h = Math.floor((total % 86400) / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return d > 0 ? `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s` : `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function getExamStatus(exam, nowMs) {
+      if (nowMs < exam.startTime) return "UPCOMING";
+      if (nowMs >= exam.startTime && nowMs <= exam.endTime) return "ACTIVE";
+      return "ENDED";
+    }
+
+    function base64ToUint8Array(base64Input) {
+      const clean = base64Input.includes(",") ? base64Input.split(",")[1] : base64Input;
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function triggerSafePdfDownload(base64Input, fileName = "document.pdf") {
+      try {
+        const bytes = base64ToUint8Array(base64Input);
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (err) {
+        showToast("Unable to download PDF.", "error");
+      }
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          resolve({ dataUrl, base64: dataUrl.split(",")[1] });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressHandwrittenImage(file, maxWidth = 1600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve({
+            id: "pg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            name: file.name,
+            dataUrl,
+            base64: dataUrl.split(",")[1],
+            mimeType: "image/jpeg"
+          });
+        };
+        img.onerror = (e) => {
+          URL.revokeObjectURL(url);
+          reject(e);
+        };
+        img.src = url;
+      });
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
+          await new Promise((r) => setTimeout(r, delay));
+          delay *= 2;
+          continue;
+        }
+        const errText = await res.text();
+        throw new Error(`Gemini API Error (${res.status}): ${errText.slice(0, 220)}`);
+      }
+    }
+
+    // =========================================================================
+    // 6. 3-STAGE ANTI-HALLUCINATION CBSE GRADING PIPELINE
+    // =========================================================================
+    function normalizeQuestionNo(raw) {
+      if (raw === null || raw === undefined) return "";
+      let s = String(raw).toLowerCase().trim();
+      s = s.replace(/\b(section|sec\.?)\s*[a-z0-9]+\s*[-:.)]*/gi, " ");
+      s = s.replace(/\b(question|ques|answer|ans|solution|sol|no|or)\b\.?/gi, " ");
+      s = s.replace(/(?:^|[^a-z0-9])(question|ques|answer|ans|solution|sol|q|a)\s*[.:)\-]?\s*(?=\d)/gi, "");
+      s = s.replace(/[^a-z0-9]/g, "");
+      s = s.replace(/^0+([0-9])/, "$1");
+      return s.trim();
+    }
+
+    function extractBaseQuestionNo(norm) {
+      const m = String(norm || "").match(/^(\d+)/);
+      return m ? m[1] : "";
+    }
+
+    function questionNumbersCompatible(normA, normB) {
+      if (!normA || !normB) return false;
+      if (normA === normB) return true;
+      const baseA = extractBaseQuestionNo(normA);
+      const baseB = extractBaseQuestionNo(normB);
+      if (baseA && baseB && baseA === baseB) {
+        if (normA === baseA || normB === baseB) return true;
+      }
+      return false;
+    }
+
+    function computeCbseGrade(pct) {
+      if (pct >= 91) return "A1";
+      if (pct >= 81) return "A2";
+      if (pct >= 71) return "B1";
+      if (pct >= 61) return "B2";
+      if (pct >= 51) return "C1";
+      if (pct >= 41) return "C2";
+      if (pct >= 33) return "D";
+      return "E";
+    }
+
+    async function runStage1BlindTranscription(studentPages) {
+      const apiKey = getActiveGeminiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are an accurate forensic OCR transcriber for handwritten CBSE exam answer sheets.
+CRITICAL RULES:
+1. Carefully read ALL handwritten ink physically visible on every uploaded page — including short MCQ choices (e.g. "1. (b)"), one-line answers, partial formulas, rough steps, and full solutions.
+2. Do NOT solve any problems yourself. Do NOT complete unfinished steps. Do NOT invent unwritten questions.
+3. For "questionNo", write the clean question number without "Ans"/"Q"/"Sol" prefixes (e.g. "1", "2(a)", "3(ii)"). If unnumbered, use "Unnumbered".
+4. Mark "isCrossedOut": true ONLY if the entire answer is clearly struck/crossed out.
+5. Every distinct handwritten question attempt visible on the pages MUST have an entry in "transcriptions".`;
+
+      const parts = [
+        {
+          text: `Transcribe ALL handwritten answers physically visible across these ${studentPages.length} student answer sheet page(s). Include MCQs, short answers, and partial attempts.`
+        }
+      ];
+      studentPages.forEach((p, i) => {
+        parts.push({ text: `Student Handwritten Page ${i + 1}:` });
+        parts.push({ inlineData: { mimeType: p.mimeType || "image/jpeg", data: p.base64 } });
+      });
+
+      const payload = {
+        contents: [{ role: "user", parts }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          temperature: 0.0,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              detectedPages: { type: "INTEGER" },
+              attemptedQuestionNumbers: { type: "ARRAY", items: { type: "STRING" } },
+              transcriptions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    questionNo: { type: "STRING" },
+                    pageNo: { type: "INTEGER" },
+                    verbatimWork: { type: "STRING" },
+                    hasDiagram: { type: "BOOLEAN" },
+                    isCrossedOut: { type: "BOOLEAN" }
+                  },
+                  required: ["questionNo", "pageNo", "verbatimWork", "hasDiagram", "isCrossedOut"]
+                }
+              },
+              blankOrUnreadableNotes: { type: "STRING" }
+            },
+            required: ["detectedPages", "attemptedQuestionNumbers", "transcriptions", "blankOrUnreadableNotes"]
+          }
+        }
+      };
+
+      const res = await fetchWithBackoff(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Stage 1 Blind OCR returned empty output. Check your Gemini API Key.");
+      const parsed = JSON.parse(text);
+      parsed.transcriptions = (Array.isArray(parsed.transcriptions) ? parsed.transcriptions : []).map(
+        (t, idx) => ({ transcriptId: `T${idx + 1}`, ...t })
+      );
+      return parsed;
+    }
+
+    async function runStage2StrictCbseGrading({ exam, akBase64, blindTranscript, studentPages }) {
+      const apiKey = getActiveGeminiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are a Senior CBSE Board Examiner with 20+ years of experience.
+You are given:
+(a) The OFFICIAL ANSWER KEY PDF,
+(b) The Stage 1 BLIND STUDENT TRANSCRIPTION JSON (THE ONLY WORK WRITTEN BY THE STUDENT — each item has "transcriptId" like "T1", "T2"),
+(c) The student images ONLY for verifying diagrams/symbols referenced in the transcript.
+
+HARD GRADING RULES:
+1. Extract EVERY question from the OFFICIAL ANSWER KEY PDF with its "questionNo", "maxMarks", "chapter", and "answerKeySolution".
+2. Match each Answer Key question to Stage 1's "transcriptions" and record its exact "matchedTranscriptId" (e.g. "T1").
+3. ZERO-TOLERANCE UNATTEMPTED RULE: If NO valid, non-crossed-out entry exists in Stage 1 for a question, set:
+   - "matchedTranscriptId": "NONE", "attempted": false, "status": "UNATTEMPTED", "studentSolution": "Not attempted by student", "marksAwarded": 0, "errorType": "None".
+4. SLIGHTLY STRICTER CBSE STEP-MARKING (ATTEMPTED ONLY):
+   - Award step marks per CBSE rubric (Formula/Theorem, Substitution, Steps, Final Answer + SI Units).
+   - Deduct 0.5 marks for missing SI units, missing "Given/To Find/Formula", skipped steps, or unlabeled diagrams.
+   - Irrelevant/wrong work gets 0 marks ("INCORRECT").`;
+
+      const parts = [
+        { text: `Exam: ${exam.title}\nSubject: ${exam.subject}\nMaximum Marks: ${exam.maxMarks}` }
+      ];
+      if (akBase64) {
+        parts.push({ text: "=== OFFICIAL ANSWER KEY PDF ===" });
+        parts.push({ inlineData: { mimeType: "application/pdf", data: akBase64 } });
+      }
+      parts.push({
+        text: `=== STAGE 1 BLIND STUDENT TRANSCRIPTION JSON ===\n${JSON.stringify(blindTranscript, null, 2)}`
+      });
+      parts.push({ text: "=== STUDENT IMAGES (FOR DIAGRAM VERIFICATION ONLY) ===" });
+      studentPages.forEach((p, i) => {
+        parts.push({ text: `Reference Page ${i + 1}:` });
+        parts.push({ inlineData: { mimeType: p.mimeType || "image/jpeg", data: p.base64 } });
+      });
+
+      const payload = {
+        contents: [{ role: "user", parts }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              overallFeedback: { type: "STRING" },
+              weakChapters: { type: "ARRAY", items: { type: "STRING" } },
+              errorCategories: {
+                type: "OBJECT",
+                properties: {
+                  conceptual: { type: "INTEGER" },
+                  calculation: { type: "INTEGER" },
+                  missingStepsFormula: { type: "INTEGER" },
+                  unitsPresentation: { type: "INTEGER" }
+                },
+                required: ["conceptual", "calculation", "missingStepsFormula", "unitsPresentation"]
+              },
+              questions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    questionNo: { type: "STRING" },
+                    matchedTranscriptId: { type: "STRING" },
+                    chapter: { type: "STRING" },
+                    maxMarks: { type: "NUMBER" },
+                    attempted: { type: "BOOLEAN" },
+                    status: { type: "STRING", enum: ["CORRECT", "PARTIAL", "INCORRECT", "UNATTEMPTED"] },
+                    marksAwarded: { type: "NUMBER" },
+                    studentSolution: { type: "STRING" },
+                    answerKeySolution: { type: "STRING" },
+                    stepMarkingNotes: { type: "STRING" },
+                    errorType: {
+                      type: "STRING",
+                      enum: ["None", "Conceptual", "Calculation", "Missing Steps/Formula", "Units & Presentation"]
+                    },
+                    examinerRemarks: { type: "STRING" }
+                  },
+                  required: [
+                    "questionNo", "matchedTranscriptId", "chapter", "maxMarks", "attempted",
+                    "status", "marksAwarded", "studentSolution", "answerKeySolution",
+                    "stepMarkingNotes", "errorType", "examinerRemarks"
+                  ]
+                }
+              },
+              errorDiagnostics: {
+                type: "OBJECT",
+                properties: {
+                  weakAreas: { type: "ARRAY", items: { type: "STRING" } },
+                  commonMistakes: { type: "ARRAY", items: { type: "STRING" } },
+                  improvementPlan: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["weakAreas", "commonMistakes", "improvementPlan"]
+              }
+            },
+            required: ["overallFeedback", "weakChapters", "errorCategories", "questions", "errorDiagnostics"]
+          }
+        }
+      };
+
+      const res = await fetchWithBackoff(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Stage 2 CBSE Evaluation returned empty output.");
+      return JSON.parse(text);
+    }
+
+    function runStage3DeterministicAudit({ exam, blindTranscript, stage2Result }) {
+      const unattemptedRegex = /^(not attempted|unattempted|blank|no answer|skipped|none|n\/a|-|\s*)$/i;
+      const validTranscriptions = [];
+      const validById = new Map();
+
+      (blindTranscript?.transcriptions || []).forEach((t, idx) => {
+        const work = String(t?.verbatimWork || "").trim();
+        if (!t?.isCrossedOut && work.length > 0 && !unattemptedRegex.test(work)) {
+          const tid = String(t.transcriptId || `T${idx + 1}`).trim().toUpperCase();
+          const norm = normalizeQuestionNo(t.questionNo);
+          const entry = { tid, norm, work };
+          validTranscriptions.push(entry);
+          validById.set(tid, entry);
+        }
+      });
+
+      const auditedBreakdown = (stage2Result?.questions || []).map((q) => {
+        const maxM = Math.max(0, Number(q.maxMarks) || 0);
+        const normQ = normalizeQuestionNo(q.questionNo);
+        const studentSolText = String(q.studentSolution || "").trim();
+        const matchedTid = String(q.matchedTranscriptId || "").trim().toUpperCase();
+
+        let verifiedByStage1 = false;
+        if (matchedTid && matchedTid !== "NONE" && validById.has(matchedTid)) {
+          const linked = validById.get(matchedTid);
+          const linkedHasDigits = /\d/.test(linked.norm);
+          if (!linkedHasDigits || !normQ || questionNumbersCompatible(normQ, linked.norm)) {
+            verifiedByStage1 = true;
+          }
+        }
+        if (!verifiedByStage1 && normQ) {
+          verifiedByStage1 = validTranscriptions.some((e) => questionNumbersCompatible(normQ, e.norm));
+        }
+
+        const looksUnattempted =
+          q.attempted === false ||
+          q.status === "UNATTEMPTED" ||
+          studentSolText.length === 0 ||
+          unattemptedRegex.test(studentSolText) ||
+          !verifiedByStage1;
+
+        if (looksUnattempted) {
+          return {
+            questionNumber: q.questionNo || "—",
+            chapterTopic: q.chapter || "",
+            maxMarks: maxM,
+            attempted: false,
+            status: "UNATTEMPTED",
+            marksAwarded: 0,
+            studentSolutionSummary: "Not attempted by student",
+            answerKeySolutionSummary: q.answerKeySolution || "—",
+            stepMarkingNotes: "0 Marks — Unattempted (Verified by Stage 1 Blind OCR Audit).",
+            errorType: "None",
+            feedback: "Question not attempted on answer sheet."
+          };
+        }
+
+        const clamped = Math.max(0, Math.min(Number(q.marksAwarded) || 0, maxM));
+        const roundedAwarded = Math.round(clamped * 2) / 2;
+        const finalStatus =
+          roundedAwarded === 0 ? "INCORRECT" : maxM > 0 && roundedAwarded >= maxM ? "CORRECT" : "PARTIAL";
+
+        return {
+          questionNumber: q.questionNo || "—",
+          chapterTopic: q.chapter || "",
+          maxMarks: maxM,
+          attempted: true,
+          status: finalStatus,
+          marksAwarded: roundedAwarded,
+          studentSolutionSummary: studentSolText,
+          answerKeySolutionSummary: q.answerKeySolution || "—",
+          stepMarkingNotes: q.stepMarkingNotes || "",
+          errorType: q.errorType || "None",
+          feedback: q.examinerRemarks || ""
+        };
+      });
+
+      const totalMarksObtained =
+        Math.round(auditedBreakdown.reduce((s, q) => s + q.marksAwarded, 0) * 2) / 2;
+      const computedMax = auditedBreakdown.reduce((s, q) => s + q.maxMarks, 0);
+      const totalMarks = computedMax > 0 ? computedMax : Number(exam.maxMarks) || 100;
+      const attemptedCount = auditedBreakdown.filter((q) => q.attempted).length;
+      const unattemptedCount = auditedBreakdown.length - attemptedCount;
+      const percentage = totalMarks > 0 ? Math.min(100, Math.max(0, (totalMarksObtained / totalMarks) * 100)) : 0;
+
+      return {
+        totalMarksObtained,
+        maxMarks: totalMarks,
+        percentage: Number(percentage.toFixed(1)),
+        grade: computeCbseGrade(percentage),
+        attemptedCount,
+        unattemptedCount,
+        totalQuestions: auditedBreakdown.length,
+        overallRemarks: stage2Result?.overallFeedback || "Evaluated via 3-Stage Audited CBSE Pipeline.",
+        weakChapters: stage2Result?.weakChapters || [],
+        errorCategories: stage2Result?.errorCategories || {
+          conceptual: 0,
+          calculation: 0,
+          missingStepsFormula: 0,
+          unitsPresentation: 0
+        },
+        questionBreakdown: auditedBreakdown,
+        errorDiagnostic: stage2Result?.errorDiagnostics || {
+          weakAreas: [],
+          commonMistakes: [],
+          improvementPlan: []
+        }
+      };
+    }
+
+    // =========================================================================
+    // 7. CHROME-SAFE PDF.JS CANVAS VIEWER CONTROLLER
+    // =========================================================================
+    const pdfViewers = {};
+
+    async function mountCanvasPdfViewer(containerId, base64, fileName = "document.pdf", heightClass = "h-[540px]") {
+      const host = document.getElementById(containerId);
+      if (!host) return;
+      if (!base64) {
+        host.innerHTML = `<div class="${heightClass} flex items-center justify-center bg-[#040A13] p-6 text-center font-mono-code text-xs text-[#FF5C77]">PDF data unavailable or auto-purged.</div>`;
+        return;
+      }
+
+      const viewerState = { base64, fileName, scale: 1.15, numPages: 0, currentPage: 1, pdfDoc: null };
+      pdfViewers[containerId] = viewerState;
+
+      host.innerHTML = `
+        <div class="px-4 py-2.5 bg-[#050F1E]/90 border-b border-[#00C6FF]/20 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button onclick="pdfNav('${containerId}', -1)" class="btn-glass-pill px-2.5 py-1 text-xs cursor-pointer">◀</button>
+            <span id="${containerId}-page" class="font-mono-code text-[11px] text-[#F8FAFC] px-2">Loading...</span>
+            <button onclick="pdfNav('${containerId}', 1)" class="btn-glass-pill px-2.5 py-1 text-xs cursor-pointer">▶</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="pdfZoom('${containerId}', -0.15)" class="btn-glass-pill px-2.5 py-1 text-xs cursor-pointer">−</button>
+            <span id="${containerId}-zoom" class="font-mono-code text-[11px] text-[#94A3B8] w-11 text-center">115%</span>
+            <button onclick="pdfZoom('${containerId}', 0.15)" class="btn-glass-pill px-2.5 py-1 text-xs cursor-pointer">+</button>
+            <button onclick="pdfDownload('${containerId}')" class="btn-neon-pill px-3 py-1 text-[11px] cursor-pointer">Download PDF</button>
+          </div>
+        </div>
+        <div id="${containerId}-pages" class="${heightClass} overflow-auto bg-[#040A13] p-4 flex flex-col items-center gap-4">
+          <p class="font-mono-code text-xs text-[#94A3B8] my-auto">Rendering high-DPI PDF pages...</p>
+        </div>
+      `;
+
+      try {
+        const bytes = base64ToUint8Array(base64);
+        const doc = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+        viewerState.pdfDoc = doc;
+        viewerState.numPages = doc.numPages;
+        await renderPdfPages(containerId);
+      } catch (err) {
+        console.error(err);
+        const pagesEl = document.getElementById(`${containerId}-pages`);
+        if (pagesEl) {
+          pagesEl.innerHTML = `<div class="my-auto text-center space-y-3"><p class="font-mono-code text-xs text-[#FF5C77]">Unable to render PDF inline.</p><button onclick="pdfDownload('${containerId}')" class="btn-neon-pill px-4 py-2 text-xs cursor-pointer">Download PDF Directly</button></div>`;
+        }
+      }
+    }
+
+    async function renderPdfPages(containerId) {
+      const st = pdfViewers[containerId];
+      if (!st || !st.pdfDoc) return;
+      const pagesEl = document.getElementById(`${containerId}-pages`);
+      const pageLabel = document.getElementById(`${containerId}-page`);
+      const zoomLabel = document.getElementById(`${containerId}-zoom`);
+      if (!pagesEl) return;
+
+      if (pageLabel) pageLabel.textContent = `Page ${st.currentPage} / ${st.numPages}`;
+      if (zoomLabel) zoomLabel.textContent = `${Math.round(st.scale * 100)}%`;
+
+      pagesEl.innerHTML = "";
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (let i = 1; i <= st.numPages; i++) {
+        const page = await st.pdfDoc.getPage(i);
+        const vp = page.getViewport({ scale: st.scale });
+        const wrap = document.createElement("div");
+        wrap.id = `${containerId}-pg-${i}`;
+        wrap.className = "relative rounded-xl overflow-hidden shadow-2xl border border-[#00C6FF]/20 bg-white shrink-0";
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.floor(vp.width * dpr);
+        canvas.height = Math.floor(vp.height * dpr);
+        canvas.style.width = `${Math.floor(vp.width)}px`;
+        canvas.style.height = `${Math.floor(vp.height)}px`;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, vp.width, vp.height);
+        wrap.appendChild(canvas);
+        pagesEl.appendChild(wrap);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      }
+    }
+
+    window.pdfNav = (id, delta) => {
+      const st = pdfViewers[id];
+      if (!st) return;
+      st.currentPage = Math.max(1, Math.min(st.numPages, st.currentPage + delta));
+      const lbl = document.getElementById(`${id}-page`);
+      if (lbl) lbl.textContent = `Page ${st.currentPage} / ${st.numPages}`;
+      const el = document.getElementById(`${id}-pg-${st.currentPage}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.pdfZoom = (id, delta) => {
+      const st = pdfViewers[id];
+      if (!st) return;
+      st.scale = Math.max(0.5, Math.min(2.4, Number((st.scale + delta).toFixed(2))));
+      renderPdfPages(id);
+    };
+
+    window.pdfDownload = (id) => {
+      const st = pdfViewers[id];
+      if (st) triggerSafePdfDownload(st.base64, st.fileName);
+    };
+
+    // =========================================================================
+    // 8. PDF REPORT GENERATORS (INDIVIDUAL + CONSOLIDATED MASTER WITH CHARTS)
+    // =========================================================================
+    function downloadIndividualPdf(sub) {
+      const report = sub.aiReport || {};
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+      const w = doc.internal.pageSize.getWidth();
+      const candName = sub.candidateName || sub.studentName || "Student";
+      const appNo = sub.applicationNumber || "N/A";
+      const centerCode = sub.centerCode || "N/A";
+
+      doc.setFillColor(9, 21, 38);
+      doc.rect(0, 0, w, 98, "F");
+      doc.setFillColor(0, 198, 255);
+      doc.rect(0, 98, w, 4, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("CBSE AI DIGITAL EVALUATION REPORT", 40, 34);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text(`Exam: ${sub.examTitle}  |  Subject: ${sub.subject}`, 40, 52);
+      doc.text(`Candidate: ${candName}  |  Application No: ${appNo}  |  Center Code: ${centerCode}`, 40, 68);
+      doc.text(`Login ID: ${sub.studentId}  |  Evaluated: ${formatDateTime(sub.submittedAt)}`, 40, 84);
+
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(148, 163, 184);
+      doc.rect(40, 118, w - 80, 76, "FD");
+      doc.setTextColor(9, 21, 38);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.text(
+        `MARKS: ${report.totalMarksObtained ?? 0} / ${report.maxMarks ?? 0} (${Number(report.percentage || 0).toFixed(1)}%)  |  GRADE: ${report.grade || "—"}`,
+        54,
+        138
+      );
+      doc.setFontSize(9.5);
+      doc.text(
+        `Attempted: ${report.attemptedCount ?? 0} / ${report.totalQuestions ?? 0}  |  Unattempted: ${report.unattemptedCount ?? 0} (0 Marks)`,
+        54,
+        154
+      );
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.8);
+      doc.text(doc.splitTextToSize(`Remarks: ${report.overallRemarks || ""}`, w - 108), 54, 170);
+
+      const weakList = Array.from(new Set([...(report.weakChapters || []), ...(report.errorDiagnostic?.weakAreas || [])]));
+      doc.autoTable({
+        startY: 210,
+        head: [["Weak Chapters & Areas", "Common Mistakes", "Improvement Plan"]],
+        body: [[
+          weakList.map((x) => `• ${x}`).join("\n") || "None noted",
+          (report.errorDiagnostic?.commonMistakes || []).map((x) => `• ${x}`).join("\n") || "None noted",
+          (report.errorDiagnostic?.improvementPlan || []).map((x) => `• ${x}`).join("\n") || "Keep practicing"
+        ]],
+        theme: "grid",
+        headStyles: { fillColor: [9, 21, 38], textColor: 255, fontSize: 9 },
+        bodyStyles: { fontSize: 8.5, cellPadding: 5 }
+      });
+
+      const rows = (report.questionBreakdown || []).map((q) => [
+        `${q.questionNumber}\n(${q.marksAwarded}/${q.maxMarks})\n[${q.status || "GRADED"}]`,
+        q.studentSolutionSummary || "—",
+        q.answerKeySolutionSummary || "—",
+        `${q.stepMarkingNotes || ""}\n[Error: ${q.errorType}]\n${q.feedback || ""}`
+      ]);
+
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 18,
+        head: [["Q.No & Marks", "Student Solution", "Official Answer Key", "Step-Marking & Feedback"]],
+        body: rows,
+        theme: "grid",
+        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontSize: 9 },
+        bodyStyles: { fontSize: 8, cellPadding: 5 },
+        columnStyles: { 0: { cellWidth: 72, fontStyle: "bold" }, 1: { cellWidth: 140 }, 2: { cellWidth: 140 } }
+      });
+
+      doc.save(`CBSE_Report_${appNo.replace(/[^a-z0-9]/gi, "_")}.pdf`);
+    }
+
+    function renderLineChartPng(chronological) {
+      const c = document.createElement("canvas");
+      c.width = 920;
+      c.height = 360;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.strokeRect(1, 1, c.width - 2, c.height - 2);
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("Marks Progression Over Time (%)", 32, 34);
+
+      const padL = 60, padR = 36, padT = 56, padB = 64;
+      const pw = c.width - padL - padR, ph = c.height - padT - padB;
+      ctx.font = "12px monospace";
+      [0, 25, 50, 75, 100].forEach((v) => {
+        const y = padT + ph - (v / 100) * ph;
+        ctx.strokeStyle = "#E2E8F0";
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+        ctx.fillStyle = "#475569"; ctx.textAlign = "right"; ctx.fillText(`${v}%`, padL - 8, y + 4);
+      });
+
+      const pts = chronological.map((s, i) => {
+        const pct = Math.min(100, Math.max(0, Number(s.aiReport?.percentage || 0)));
+        const x = chronological.length === 1 ? padL + pw / 2 : padL + (i / (chronological.length - 1)) * pw;
+        const y = padT + ph - (pct / 100) * ph;
+        return { x, y, pct, label: formatShortDate(s.submittedAt) };
+      });
+      if (pts.length > 1) {
+        ctx.strokeStyle = "#0284C7"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.stroke();
+      }
+      pts.forEach((p) => {
+        ctx.fillStyle = "#0284C7"; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0F172A"; ctx.textAlign = "center"; ctx.fillText(`${p.pct.toFixed(0)}%`, p.x, p.y - 10);
+        ctx.fillStyle = "#64748B"; ctx.fillText(p.label, p.x, padT + ph + 22);
+      });
+      return c.toDataURL("image/png");
+    }
+
+    function computeAnalytics(subs, filterKey) {
+      const filtered = filterKey === "ALL"
+        ? subs
+        : subs.filter((s) => `${s.candidateName || s.studentName}__${s.applicationNumber || s.studentId}` === filterKey);
+      const chrono = [...filtered].sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0));
+      const pcts = chrono.map((s) => Number(s.aiReport?.percentage || 0));
+      const avgPct = pcts.length ? pcts.reduce((a, b) => a + b, 0) / pcts.length : 0;
+      const highestPct = pcts.length ? Math.max(...pcts) : 0;
+      const trend = pcts.length >= 2 ? pcts[pcts.length - 1] - pcts[0] : 0;
+
+      const chMap = new Map();
+      const cat = { conceptual: 0, calculation: 0, missingStepsFormula: 0, unitsPresentation: 0 };
+      const examMap = new Map();
+
+      chrono.forEach((s) => {
+        const rep = s.aiReport || {};
+        const lbl = s.examTitle || s.subject || "Exam";
+        if (!examMap.has(lbl)) examMap.set(lbl, { label: lbl, sum: 0, count: 0 });
+        const eg = examMap.get(lbl);
+        eg.sum += Number(rep.percentage || 0);
+        eg.count += 1;
+
+        const chs = rep.weakChapters?.length ? rep.weakChapters : rep.errorDiagnostic?.weakAreas || [];
+        chs.forEach((c) => {
+          const clean = String(c).trim();
+          if (clean) chMap.set(clean, (chMap.get(clean) || 0) + 1);
+        });
+        if (rep.errorCategories) {
+          cat.conceptual += Number(rep.errorCategories.conceptual || 0);
+          cat.calculation += Number(rep.errorCategories.calculation || 0);
+          cat.missingStepsFormula += Number(rep.errorCategories.missingStepsFormula || 0);
+          cat.unitsPresentation += Number(rep.errorCategories.unitsPresentation || 0);
+        }
+      });
+
+      return {
+        filtered,
+        chrono,
+        kpis: { total: chrono.length, avgPct, highestPct, trend },
+        examAverages: Array.from(examMap.values()).map((g) => ({ label: g.label, avgPct: g.sum / g.count, count: g.count })),
+        rankedWeakChapters: Array.from(chMap.entries()).map(([chapter, count]) => ({ chapter, count })).sort((a, b) => b.count - a.count),
+        cat
+      };
+    }
+
+    window.downloadMasterPdf = () => {
+      const a = computeAnalytics(state.submissions, state.analyticsFilter);
+      if (a.chrono.length === 0) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+      const w = doc.internal.pageSize.getWidth();
+
+      doc.setFillColor(9, 21, 38);
+      doc.rect(0, 0, w, 82, "F");
+      doc.setFillColor(0, 198, 255);
+      doc.rect(0, 82, w, 4, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("CBSE CONSOLIDATED MASTER PERFORMANCE REPORT", 40, 34);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text(`Generated: ${formatDateTime(Date.now())}  |  Submissions: ${a.kpis.total}  |  Avg: ${a.kpis.avgPct.toFixed(1)}%  |  Trend: ${a.kpis.trend >= 0 ? "+" : ""}${a.kpis.trend.toFixed(1)}%`, 40, 58);
+
+      const lineImg = renderLineChartPng(a.chrono);
+      doc.addImage(lineImg, "PNG", 40, 102, w - 80, 200);
+
+      doc.autoTable({
+        startY: 320,
+        head: [["Rank", "Weak Chapter / Topic", "Occurrences"]],
+        body: a.rankedWeakChapters.length
+          ? a.rankedWeakChapters.map((wc, i) => [`#${i + 1}`, wc.chapter, `${wc.count} test(s)`])
+          : [["—", "No weak chapters flagged", "0"]],
+        theme: "grid",
+        headStyles: { fillColor: [9, 21, 38], textColor: 255, fontSize: 9 },
+        bodyStyles: { fontSize: 8.5 }
+      });
+
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 18,
+        head: [["Date", "Candidate", "App No", "Center", "Exam", "Marks", "%", "Grade"]],
+        body: a.chrono.map((s) => [
+          formatShortDate(s.submittedAt),
+          s.candidateName || s.studentName || "—",
+          s.applicationNumber || "N/A",
+          s.centerCode || "N/A",
+          s.examTitle || "—",
+          `${s.aiReport?.totalMarksObtained ?? 0}/${s.aiReport?.maxMarks ?? 0}`,
+          `${Number(s.aiReport?.percentage || 0).toFixed(1)}%`,
+          s.aiReport?.grade || "—"
+        ]),
+        theme: "grid",
+        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontSize: 8.5 },
+        bodyStyles: { fontSize: 8 }
+      });
+
+      doc.save(`CBSE_Master_Report_${Date.now()}.pdf`);
+      showToast("Consolidated Master Report PDF downloaded!", "success");
+    };
+
+    // =========================================================================
+    // 9. RENDERING ENGINE
+    // =========================================================================
+    function renderWallLamp(compact = false) {
+      return `
+        <div class="relative w-full flex flex-col items-center pointer-events-none select-none overflow-hidden">
+          <div class="spotlight-cone absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl ${compact ? "h-32" : "h-64"}"></div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="w-28 h-8 bg-gradient-to-b from-[#0A101B] via-[#182232] to-[#263244] border-b border-[#FFE0A3]/60 shadow-[0_8px_25px_rgba(255,184,77,0.45)]" style="clip-path: polygon(14% 0%, 86% 0%, 100% 100%, 0% 100%)"></div>
+            <div class="w-20 h-1.5 -mt-0.5 rounded-full bg-[#FFE0A3] shadow-[0_0_18px_6px_rgba(255,184,77,0.85)]"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function statusBadgeHtml(status) {
+      const map = {
+        ACTIVE: ["bg-[#00F5A0]/15 border-[#00F5A0]/50 text-[#00F5A0]", "LIVE EXAM"],
+        UPCOMING: ["bg-[#FFB84D]/15 border-[#FFB84D]/50 text-[#FFB84D]", "UPCOMING"],
+        ENDED: ["bg-white/10 border-white/20 text-[#94A3B8]", "ENDED"],
+        SUBMITTED: ["bg-[#00C6FF]/15 border-[#00C6FF]/50 text-[#00C6FF]", "SUBMITTED"]
+      };
+      const [cls, lbl] = map[status] || map.ENDED;
+      return `<span class="inline-block px-2.5 py-0.5 rounded-full border font-mono-code text-[10px] font-bold tracking-wider ${cls}">${lbl}</span>`;
+    }
+
+    function qStatusBadgeHtml(status) {
+      const map = {
+        CORRECT: "bg-[#00F5A0]/15 text-[#00F5A0] border-[#00F5A0]/50",
+        PARTIAL: "bg-[#FFB84D]/15 text-[#FFB84D] border-[#FFB84D]/50",
+        INCORRECT: "bg-[#FF5C77]/15 text-[#FF5C77] border-[#FF5C77]/50",
+        UNATTEMPTED: "bg-slate-500/20 text-slate-300 border-slate-400/40"
+      };
+      return `<span class="inline-block px-2 py-0.5 rounded-full border font-mono-code text-[10px] font-bold ${map[status] || map.UNATTEMPTED}">${esc(status)}</span>`;
+    }
+
+    function renderHeader() {
+      return `
+        <header class="sticky top-0 z-30 bg-[#050B14]/80 backdrop-blur-xl border-b border-[#00C6FF]/20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00C6FF] to-[#00F5A0] text-[#041320] flex items-center justify-center font-extrabold text-lg shadow-[0_0_20px_rgba(0,198,255,0.4)]">C</div>
+              <div>
+                <h1 class="text-lg font-extrabold tracking-tight leading-none text-neon-gradient">CBSE AI Portal</h1>
+                <p class="font-mono-code text-[10px] uppercase tracking-widest text-[#94A3B8] mt-0.5 hidden sm:block">
+                  ${cloudMode === "gsheet" ? "Google Sheet Live Sync (No Firebase)" : "Standalone Local Mode (No Firebase)"}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#08162C]/80 border border-[#00C6FF]/25 font-mono-code text-xs">
+                <span class="live-clock text-[#F8FAFC]">${formatDateTime(state.nowMs)}</span>
+                <span class="w-2 h-2 rounded-full ${state.timeSynced ? "bg-[#00F5A0]" : "bg-[#FFB84D]"}"></span>
+              </div>
+              <button onclick="openSetupModal()" class="btn-glass-pill px-3 py-1.5 text-[11px] font-semibold cursor-pointer">⚙ Settings</button>
+              <button onclick="logout()" class="btn-glass-pill px-3.5 py-1.5 text-xs font-semibold cursor-pointer">Logout</button>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderLogin() {
+      const hasGemini = Boolean(getActiveGeminiKey());
+      return `
+        <div class="min-h-screen flex flex-col items-center justify-start relative pb-12 px-4">
+          ${renderWallLamp(false)}
+          <div class="w-full max-w-md mt-8 relative z-10">
+            <div class="glass-card rounded-3xl p-7 sm:p-9 space-y-6">
+              <div class="text-center space-y-1.5">
+                <h2 class="text-4xl font-extrabold tracking-tight text-neon-gradient">Login</h2>
+                <p class="text-xs text-[#94A3B8]">CBSE Exam &amp; AI Digital Evaluation Portal</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#050F1E]/70 border border-[#00C6FF]/25">
+                <button type="button" onclick="setLoginRole('teacher')" class="py-2 px-3 rounded-full text-xs font-bold transition cursor-pointer ${
+                  state.loginRole === "teacher" ? "bg-gradient-to-r from-[#00C6FF] to-[#00F5A0] text-[#041320]" : "text-[#94A3B8]"
+                }">Teacher</button>
+                <button type="button" onclick="setLoginRole('student')" class="py-2 px-3 rounded-full text-xs font-bold transition cursor-pointer ${
+                  state.loginRole === "student" ? "bg-gradient-to-r from-[#00C6FF] to-[#00F5A0] text-[#041320]" : "text-[#94A3B8]"
+                }">Student</button>
+              </div>
+
+              <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <input id="login-id" type="text" required placeholder="${
+                  state.loginRole === "teacher" ? "Teacher ID (204)" : "Student ID (3245)"
+                }" class="input-glass-pill w-full px-5 py-3 text-sm placeholder:text-[#94A3B8]/70" />
+
+                <div class="relative">
+                  <input id="login-pass" type="${state.loginShowPass ? "text" : "password"}" required placeholder="Passcode" class="input-glass-pill w-full px-5 pr-12 py-3 text-sm placeholder:text-[#94A3B8]/70" />
+                  <button type="button" onclick="toggleLoginPass()" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-[#00C6FF] cursor-pointer">${state.loginShowPass ? "Hide" : "Show"}</button>
+                </div>
+
+                <div class="flex items-center justify-between text-xs px-1">
+                  <button type="button" onclick="quickFill('teacher')" class="text-[#00C6FF] hover:text-[#00F5A0] font-medium cursor-pointer">Demo Teacher</button>
+                  <button type="button" onclick="quickFill('student')" class="text-[#00F5A0] hover:text-[#00C6FF] font-medium cursor-pointer">Demo Student</button>
+                  <button type="button" onclick="openSetupModal()" class="text-[#FFB84D] hover:underline font-medium cursor-pointer">⚙ Settings</button>
+                </div>
+
+                ${state.loginError ? `<div class="p-3 rounded-2xl bg-[#FF5C77]/15 border border-[#FF5C77]/45 text-[#FF5C77] text-xs">${esc(state.loginError)}</div>` : ""}
+
+                <button type="submit" class="btn-neon-pill w-full py-3.5 text-sm tracking-wide cursor-pointer">Login</button>
+              </form>
+
+              <div class="pt-4 border-t border-[#00C6FF]/15 flex items-center justify-between font-mono-code text-[10px] text-[#94A3B8]">
+                <span>${cloudMode === "gsheet" ? "🟢 GOOGLE SHEET SYNC" : "🟢 STANDALONE (NO FIREBASE)"} • ${hasGemini ? "🟢 AI KEY READY" : "🟡 ADD AI KEY"}</span>
+                <span class="live-clock text-[#F8FAFC]/80">${formatDateTime(state.nowMs)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeacherDashboard() {
+      const a = computeAnalytics(state.submissions, state.analyticsFilter);
+      const studentOpts = [];
+      const seen = new Set();
+      state.submissions.forEach((s) => {
+        const k = `${s.candidateName || s.studentName}__${s.applicationNumber || s.studentId}`;
+        if (!seen.has(k)) {
+          seen.add(k);
+          studentOpts.push({ key: k, label: `${s.candidateName || s.studentName} (${s.applicationNumber || s.studentId})` });
+        }
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p class="font-mono-code text-xs uppercase tracking-widest text-[#00C6FF] font-semibold">Examiner Control Desk</p>
+              <h2 class="text-3xl font-extrabold text-neon-gradient mt-0.5">Teacher Dashboard</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setTeacherTab('manage')" class="px-4 py-2 text-xs font-bold cursor-pointer ${state.teacherTab === "manage" ? "btn-neon-pill" : "btn-glass-pill"}">Manage Exams (${state.exams.length})</button>
+              <button onclick="setTeacherTab('create')" class="px-4 py-2 text-xs font-bold cursor-pointer ${state.teacherTab === "create" ? "btn-neon-pill" : "btn-glass-pill"}">+ Schedule Exam</button>
+              <button onclick="setTeacherTab('submissions')" class="px-4 py-2 text-xs font-bold cursor-pointer ${state.teacherTab === "submissions" ? "btn-neon-pill" : "btn-glass-pill"}">Submissions &amp; Analytics (${state.submissions.length})</button>
+            </div>
+          </div>
+
+          ${state.teacherTab === "create" ? `
+            <form onsubmit="handleCreateExam(event)" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                  <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Exam Title</label>
+                  <input id="ex-title" type="text" required placeholder="e.g. CBSE Pre-Board Mathematics Set A" class="input-glass w-full px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Subject</label>
+                  <input id="ex-subject" type="text" required value="Mathematics (Class XII)" class="input-glass w-full px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Max Marks</label>
+                  <input id="ex-marks" type="number" required value="80" min="1" max="200" class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
+                </div>
+                <div>
+                  <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Start Date &amp; Time</label>
+                  <input id="ex-start" type="datetime-local" required class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
+                </div>
+                <div>
+                  <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">End Date &amp; Time</label>
+                  <input id="ex-end" type="datetime-local" required class="input-glass w-full px-4 py-2.5 font-mono-code text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-mono-code text-xs uppercase text-[#94A3B8] mb-1">Special Instructions</label>
+                <textarea id="ex-inst" rows="3" class="input-glass w-full px-4 py-2.5 text-sm">1. All questions are compulsory.\n2. Write neat step-by-step solutions.\n3. Upload clear photos before the timer ends.</textarea>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#050F1E]/70 border border-[#FF5C77]/35 space-y-2 text-xs">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input id="ex-purge-qp" type="checkbox" checked class="w-4 h-4 accent-[#00F5A0]" />
+                  <span><strong>Auto-Delete Question Paper PDF</strong> immediately after student attempt</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input id="ex-purge-ak" type="checkbox" class="w-4 h-4 accent-[#00C6FF]" />
+                  <span>Also Auto-Delete Answer Key PDF after Gemini AI finishes grading</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-[#050F1E]/60 border border-dashed border-[#00C6FF]/40">
+                  <h4 class="text-sm font-bold">Question Paper PDF (&lt;700KB)</h4>
+                  <input type="file" accept="application/pdf" onchange="handleDraftPdf(event, 'qp')" class="mt-2 text-xs text-[#94A3B8] w-full" />
+                  ${state.draftQpFile ? `<p class="mt-2 font-mono-code text-xs text-[#00F5A0]">✓ ${esc(state.draftQpFile.name)}</p>` : ""}
+                </div>
+                <div class="p-4 rounded-2xl bg-[#050F1E]/60 border border-dashed border-[#00F5A0]/40">
+                  <h4 class="text-sm font-bold">Official Answer Key PDF (&lt;700KB)</h4>
+                  <input type="file" accept="application/pdf" onchange="handleDraftPdf(event, 'ak')" class="mt-2 text-xs text-[#94A3B8] w-full" />
+                  ${state.draftAkFile ? `<p class="mt-2 font-mono-code text-xs text-[#00F5A0]">✓ ${esc(state.draftAkFile.name)}</p>` : ""}
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit" class="btn-neon-pill px-7 py-3 text-sm cursor-pointer">Publish Scheduled Exam</button>
+              </div>
+            </form>
+          ` : ""}
+
+          ${state.teacherTab === "manage" ? `
+            <div class="space-y-4">
+              ${state.exams.length === 0 ? `
+                <div class="glass-card rounded-3xl p-12 text-center space-y-3">
+                  <h3 class="text-xl font-bold">No Exams Scheduled Yet</h3>
+                  <button onclick="setTeacherTab('create')" class="btn-neon-pill px-6 py-2.5 text-xs cursor-pointer">+ Schedule First Exam</button>
+                </div>
+              ` : state.exams.map((ex) => `
+                <div class="glass-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${statusBadgeHtml(getExamStatus(ex, state.nowMs))}
+                      <span class="font-mono-code text-[11px] px-2.5 py-0.5 rounded-full bg-[#00C6FF]/10 border border-[#00C6FF]/30 text-[#00C6FF]">${esc(ex.subject)}</span>
+                      <span class="font-mono-code text-[11px] text-[#94A3B8]">MAX: ${ex.maxMarks} PTS</span>
+                      ${ex.pdfPurged ? `<span class="font-mono-code text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FF5C77]/15 border border-[#FF5C77]/50 text-[#FF5C77]">PDF AUTO-PURGED</span>` : ""}
+                    </div>
+                    <h3 class="text-xl font-bold">${esc(ex.title)}</h3>
+                    <p class="font-mono-code text-xs text-[#94A3B8]">START: ${formatDateTime(ex.startTime)} • END: ${formatDateTime(ex.endTime)}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${ex.pdfPurged || !ex.qpFileId ? `
+                      <label class="btn-glass-pill px-3.5 py-2 text-xs font-semibold text-[#FFB84D] cursor-pointer">
+                        Re-upload QP PDF
+                        <input type="file" accept="application/pdf" class="hidden" onchange="reuploadQp(event, '${ex.id}')" />
+                      </label>
+                    ` : `<button onclick="previewFile('${ex.qpFileId}', 'Question Paper: ${esc(ex.title)}')" class="btn-glass-pill px-3.5 py-2 text-xs font-semibold cursor-pointer">Preview QP</button>`}
+                    ${ex.akFileId ? `<button onclick="previewFile('${ex.akFileId}', 'Answer Key: ${esc(ex.title)}')" class="btn-glass-pill px-3.5 py-2 text-xs font-semibold text-[#00F5A0] cursor-pointer">Preview AK</button>` : ""}
+                    <button onclick="deleteExam('${ex.id}')" class="px-3.5 py-2 rounded-full bg-[#FF5C77]/15 border border-[#FF5C77]/40 text-[#FF5C77] text-xs font-bold cursor-pointer">Delete</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${state.teacherTab === "submissions" ? `
+            <div class="space-y-6">
+              ${state.submissions.length === 0 ? `
+                <div class="glass-card rounded-3xl p-12 text-center">
+                  <h3 class="text-xl font-bold">No Submissions Yet</h3>
+                  <p class="text-sm text-[#94A3B8] mt-1">Student evaluations, progression graphs, and master PDF reports will appear here.</p>
+                </div>
+              ` : `
+                <!-- Master Analytics Panel -->
+                <div class="glass-card rounded-3xl p-6 space-y-5">
+                  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#00C6FF]/20 pb-4">
+                    <div>
+                      <p class="font-mono-code text-[10px] uppercase tracking-widest text-[#00F5A0]">Master Analytics &amp; Consolidated Report</p>
+                      <h3 class="text-2xl font-extrabold text-neon-gradient">Marks Progression &amp; Weak Chapters</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <select onchange="setAnalyticsFilter(this.value)" class="input-glass-pill px-4 py-2 text-xs font-semibold bg-[#050F1E]">
+                        <option value="ALL" ${state.analyticsFilter === "ALL" ? "selected" : ""}>All Students (${state.submissions.length})</option>
+                        ${studentOpts.map((o) => `<option value="${esc(o.key)}" ${state.analyticsFilter === o.key ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
+                      </select>
+                      <button onclick="downloadMasterPdf()" class="btn-neon-pill px-5 py-2.5 text-xs cursor-pointer">Download Consolidated Master Report (PDF)</button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card-subtle rounded-2xl p-4"><p class="font-mono-code text-[10px] text-[#94A3B8]">ATTEMPTS</p><p class="font-mono-code text-2xl font-extrabold mt-1">${a.kpis.total}</p></div>
+                    <div class="glass-card-subtle rounded-2xl p-4"><p class="font-mono-code text-[10px] text-[#94A3B8]">AVERAGE</p><p class="font-mono-code text-2xl font-extrabold text-[#00C6FF] mt-1">${a.kpis.avgPct.toFixed(1)}%</p></div>
+                    <div class="glass-card-subtle rounded-2xl p-4"><p class="font-mono-code text-[10px] text-[#94A3B8]">HIGHEST</p><p class="font-mono-code text-2xl font-extrabold text-[#00F5A0] mt-1">${a.kpis.highestPct.toFixed(1)}%</p></div>
+                    <div class="glass-card-subtle rounded-2xl p-4"><p class="font-mono-code text-[10px] text-[#94A3B8]">TREND</p><p class="font-mono-code text-2xl font-extrabold ${a.kpis.trend >= 0 ? "text-[#00F5A0]" : "text-[#FF5C77]"} mt-1">${a.kpis.trend >= 0 ? "+" : ""}${a.kpis.trend.toFixed(1)}%</p></div>
+                  </div>
+
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="glass-card-subtle rounded-2xl p-4">
+                      <h4 class="font-mono-code text-xs font-bold text-[#FF5C77] mb-3">RANKED WEAK CHAPTERS</h4>
+                      ${a.rankedWeakChapters.length === 0 ? `<p class="text-xs text-[#94A3B8]">No weak chapters flagged yet.</p>` : a.rankedWeakChapters.slice(0, 6).map((w, i) => `
+                        <div class="flex items-center justify-between text-xs py-1.5 border-b border-white/5">
+                          <span>#${i + 1} ${esc(w.chapter)}</span>
+                          <span class="font-mono-code text-[#FFB84D]">${w.count} test(s)</span>
+                        </div>
+                      `).join("")}
+                    </div>
+                    <div class="glass-card-subtle rounded-2xl p-4">
+                      <h4 class="font-mono-code text-xs font-bold text-[#FFB84D] mb-3">ERROR CATEGORIES</h4>
+                      <div class="grid grid-cols-2 gap-2.5 font-mono-code text-xs">
+                        <div class="p-3 rounded-xl bg-[#050F1E]/75 border border-[#FF5C77]/30">Conceptual: <strong class="text-[#FF5C77]">${a.cat.conceptual}</strong></div>
+                        <div class="p-3 rounded-xl bg-[#050F1E]/75 border border-[#FFB84D]/30">Calculation: <strong class="text-[#FFB84D]">${a.cat.calculation}</strong></div>
+                        <div class="p-3 rounded-xl bg-[#050F1E]/75 border border-[#00C6FF]/30">Missing Steps: <strong class="text-[#00C6FF]">${a.cat.missingStepsFormula}</strong></div>
+                        <div class="p-3 rounded-xl bg-[#050F1E]/75 border border-[#00F5A0]/30">Units/Present.: <strong class="text-[#00F5A0]">${a.cat.unitsPresentation}</strong></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Individual Submissions -->
+                <div class="space-y-3">
+                  ${state.submissions.map((sub) => `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-mono-code text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#00F5A0]/15 border border-[#00F5A0]/40 text-[#00F5A0]">GRADE ${esc(sub.aiReport?.grade || "—")}</span>
+                          <span class="font-mono-code text-xs text-[#94A3B8]">${esc(sub.subject)} • ${formatDateTime(sub.submittedAt)}</span>
+                        </div>
+                        <h4 class="text-lg font-bold">${esc(sub.examTitle)}</h4>
+                        <p class="text-xs text-[#94A3B8]">Candidate: <strong class="text-white">${esc(sub.candidateName || sub.studentName)}</strong> • App No: <strong class="font-mono-code text-[#00C6FF]">${esc(sub.applicationNumber || "N/A")}</strong> • Center: <strong class="font-mono-code text-[#00F5A0]">${esc(sub.centerCode || "N/A")}</strong></p>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-3">
+                        <div class="text-right font-mono-code">
+                          <span class="text-xl font-extrabold text-neon-gradient block">${sub.aiReport?.totalMarksObtained ?? 0}/${sub.aiReport?.maxMarks ?? 0}</span>
+                          <span class="text-[11px] text-[#94A3B8]">${Number(sub.aiReport?.percentage || 0).toFixed(1)}%</span>
+                        </div>
+                        <button onclick="openReport('${sub.id}')" class="btn-neon-pill px-5 py-2 text-xs cursor-pointer">View Report</button>
+                        ${state.confirmDeleteSubId === sub.id ? `
+                          <div class="flex items-center gap-1.5 bg-[#FF5C77]/15 border border-[#FF5C77]/50 rounded-full px-2.5 py-1">
+                            <span class="font-mono-code text-[10px] text-[#FF5C77] font-bold">Confirm?</span>
+                            <button onclick="confirmDeleteSubmission('${sub.id}')" class="px-2.5 py-1 rounded-full bg-[#FF5C77] text-[#041320] text-[10px] font-bold cursor-pointer">Yes</button>
+                            <button onclick="cancelDeleteSubmission()" class="px-2 py-1 text-[10px] text-white cursor-pointer">Cancel</button>
+                          </div>
+                        ` : `<button onclick="askDeleteSubmission('${sub.id}')" class="px-3 py-2 rounded-full bg-[#FF5C77]/10 border border-[#FF5C77]/35 text-[#FF5C77] text-xs font-bold cursor-pointer">Delete</button>`}
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderStudentDashboard() {
+      const mySubs = {};
+      state.submissions.filter((s) => s.studentId === state.session.id).forEach((s) => (mySubs[s.examId] = s));
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <p class="font-mono-code text-xs uppercase tracking-widest text-[#00F5A0] font-semibold">Candidate Examination Desk</p>
+            <h2 class="text-3xl font-extrabold text-neon-gradient mt-0.5">Scheduled Assessments</h2>
+          </div>
+
+          ${state.exams.length === 0 ? `
+            <div class="glass-card rounded-3xl p-12 text-center">
+              <h3 class="text-xl font-bold">No Active Assessments</h3>
+              <p class="text-sm text-[#94A3B8] mt-1">Your teacher has not scheduled any exams yet.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${state.exams.map((ex) => {
+                const status = getExamStatus(ex, state.nowMs);
+                const sub = mySubs[ex.id];
+                return `
+                  <div class="glass-card rounded-3xl p-6 flex flex-col justify-between gap-5">
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between">
+                        ${statusBadgeHtml(sub ? "SUBMITTED" : status)}
+                        <span class="font-mono-code text-xs px-3 py-0.5 rounded-full bg-[#050F1E]/70 border border-[#00C6FF]/25 text-[#94A3B8]">MAX ${ex.maxMarks} PTS</span>
+                      </div>
+                      <div>
+                        <p class="font-mono-code text-xs text-[#00C6FF] uppercase">${esc(ex.subject)}</p>
+                        <h3 class="text-2xl font-extrabold mt-0.5">${esc(ex.title)}</h3>
+                      </div>
+                      <p class="font-mono-code text-xs text-[#94A3B8]">OPENS: ${formatDateTime(ex.startTime)}<br/>CLOSES: ${formatDateTime(ex.endTime)}</p>
+                      ${(sub?.pdfPurged || ex.pdfPurged) ? `<div class="p-2.5 rounded-xl bg-[#FF5C77]/15 border border-[#FF5C77]/45 font-mono-code text-[11px] text-[#FF5C77]">Question Paper PDF auto-deleted after attempt.</div>` : ""}
+                    </div>
+                    <div class="pt-4 border-t border-[#00C6FF]/15 flex items-center justify-between gap-3">
+                      ${sub ? `
+                        <span class="font-mono-code text-xs text-[#00F5A0] font-bold">SCORE: ${sub.aiReport?.totalMarksObtained}/${sub.aiReport?.maxMarks} (${sub.aiReport?.grade})</span>
+                        <button onclick="openReport('${sub.id}')" class="btn-neon-pill px-4 py-2 text-xs cursor-pointer">View Report</button>
+                      ` : status === "ACTIVE" ? (ex.pdfPurged || !ex.qpFileId ? `
+                        <span class="font-mono-code text-xs text-[#FF5C77] font-bold">PDF PURGED — CONTACT TEACHER</span>
+                      ` : `
+                        <span class="font-mono-code text-xs text-[#FFB84D] font-bold">ENDS IN ${formatCountdown(ex.endTime - state.nowMs)}</span>
+                        <button onclick="openCandidateModal('${ex.id}')" class="btn-neon-pill px-5 py-2 text-xs cursor-pointer">Enter Exam Hall</button>
+                      `) : status === "UPCOMING" ? `
+                        <span class="font-mono-code text-xs text-[#FFB84D] font-bold">STARTS IN ${formatCountdown(ex.startTime - state.nowMs)}</span>
+                        <span class="font-mono-code text-xs text-[#94A3B8]">LOCKED</span>
+                      ` : `
+                        <span class="font-mono-code text-xs text-[#94A3B8]">WINDOW CLOSED</span>
+                        <span class="font-mono-code text-xs text-[#FF5C77] font-bold">EXPIRED</span>
+                      `}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderActiveExamHall() {
+      const ex = state.activeExam;
+      const cd = state.candidateDetails;
+      const left = Math.max(0, ex.endTime - state.nowMs);
+      return `
+        <div class="space-y-5">
+          <div class="glass-card-subtle rounded-2xl px-5 py-3 border border-[#00F5A0]/35 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
+            <span class="font-mono-code text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#00F5A0]/15 text-[#00F5A0]">VERIFIED CANDIDATE</span>
+            <span>Name: <strong>${esc(cd.candidateName)}</strong></span>
+            <span>App No: <strong class="font-mono-code text-[#00C6FF]">${esc(cd.applicationNumber)}</strong></span>
+            <span>Center: <strong class="font-mono-code text-[#FFB84D]">${esc(cd.centerCode)}</strong></span>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button onclick="exitExamHall()" ${state.evaluating ? "disabled" : ""} class="btn-glass-pill px-3.5 py-2 text-xs cursor-pointer">◀ Exit</button>
+              <div>
+                <span class="font-mono-code text-[11px] text-[#00F5A0] uppercase">${esc(ex.subject)} • MAX ${ex.maxMarks} PTS</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold">${esc(ex.title)}</h2>
+              </div>
+            </div>
+            <div class="px-4 py-2 rounded-full bg-[#FFB84D]/15 border border-[#FFB84D]/50 text-[#FFB84D] font-mono-code text-sm font-bold">
+              ${left <= 0 ? "TIME EXPIRED" : `TIME LEFT: ${formatCountdown(left)}`}
+            </div>
+          </div>
+
+          ${ex.instructions ? `
+            <div class="glass-card-subtle rounded-2xl p-4 border-l-4 border-l-[#FFB84D] text-xs whitespace-pre-line text-[#F8FAFC]/85">
+              <strong class="font-mono-code text-[#FFB84D] block mb-1">SPECIAL INSTRUCTIONS</strong>
+              ${esc(ex.instructions)}
+            </div>
+          ` : ""}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 glass-card rounded-3xl overflow-hidden flex flex-col">
+              <div class="px-5 py-3 border-b border-[#00C6FF]/20 bg-[#050F1E]/70 flex items-center justify-between font-mono-code text-xs">
+                <span class="text-[#00C6FF] font-bold">QUESTION PAPER PDF (CANVAS)</span>
+                <span class="text-[#00F5A0] text-[10px]">CHROME-SAFE</span>
+              </div>
+              <div id="hall-pdf-viewer"></div>
+            </div>
+
+            <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between gap-5">
+              <div class="space-y-4">
+                <div>
+                  <h3 class="text-lg font-bold">Handwritten Answer Sheets</h3>
+                  <p class="text-xs text-[#94A3B8] mt-1">Upload clear photos of all handwritten pages in order.</p>
+                </div>
+                <label class="block p-6 rounded-2xl border border-dashed border-[#00C6FF]/45 bg-[#050F1E]/60 text-center cursor-pointer hover:bg-[#00C6FF]/10">
+                  <span class="text-sm font-bold block">+ Add Handwritten Sheet Photos</span>
+                  <span class="font-mono-code text-[11px] text-[#94A3B8]">JPG / PNG • Multiple Pages</span>
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleHandwrittenUpload(event)" ${state.evaluating ? "disabled" : ""} />
+                </label>
+
+                ${state.handwrittenPages.length > 0 ? `
+                  <div class="grid grid-cols-2 gap-3 max-h-[280px] overflow-y-auto pr-1">
+                    ${state.handwrittenPages.map((p, idx) => `
+                      <div class="relative rounded-xl border border-[#00C6FF]/35 bg-[#050F1E] overflow-hidden">
+                        <img src="${p.dataUrl}" class="w-full h-28 object-cover" />
+                        <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#050B14]/85 text-[#00F5A0] font-mono-code text-[10px] font-bold">PG ${idx + 1}</span>
+                        <button onclick="removeHandwrittenPage('${p.id}')" class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[#FF5C77] text-[#041320] text-[10px] font-bold cursor-pointer">✕</button>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="space-y-3 pt-4 border-t border-[#00C6FF]/15">
+                ${state.evaluating ? `
+                  <div class="p-3.5 rounded-2xl bg-[#050F1E]/80 border border-[#00C6FF]/35 text-xs">
+                    <p class="font-bold text-[#F8FAFC]">CBSE AI Examiner at work...</p>
+                    <p class="font-mono-code text-[11px] text-[#00C6FF] mt-0.5">${esc(state.evalStep)}</p>
+                  </div>
+                ` : ""}
+                <button onclick="submitAndEvaluate()" ${state.evaluating || state.handwrittenPages.length === 0 ? "disabled" : ""} class="btn-neon-pill w-full py-3.5 text-sm cursor-pointer">
+                  ${state.evaluating ? "Evaluating & Purging PDF..." : "Submit & Evaluate with CBSE AI"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReportView() {
+      const sub = state.selectedReport;
+      const rep = sub.aiReport || {};
+      const breakdown = rep.questionBreakdown || [];
+      const diag = rep.errorDiagnostic || { weakAreas: [], commonMistakes: [], improvementPlan: [] };
+      const bt = sub.blindTranscription;
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <button onclick="closeReport()" class="btn-glass-pill px-4 py-2 text-xs font-semibold cursor-pointer">◀ Back to Dashboard</button>
+            <button onclick="downloadCurrentReport()" class="btn-neon-pill px-6 py-2.5 text-xs cursor-pointer">Download Evaluation Report (PDF)</button>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono-code text-[10px] font-bold px-3 py-0.5 rounded-full bg-[#00F5A0]/15 border border-[#00F5A0]/40 text-[#00F5A0]">3-STAGE AUDITED CBSE AI</span>
+                <span class="font-mono-code text-[10px] font-bold px-3 py-0.5 rounded-full bg-[#00C6FF]/15 border border-[#00C6FF]/40 text-[#00C6FF]">Attempted: ${rep.attemptedCount ?? 0} / ${rep.totalQuestions ?? breakdown.length} | Unattempted: ${rep.unattemptedCount ?? 0} (0 Marks)</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-neon-gradient">${esc(sub.examTitle)}</h2>
+              <p class="font-mono-code text-xs text-[#94A3B8]">
+                CANDIDATE: <span class="text-white">${esc(sub.candidateName || sub.studentName)}</span> • APP NO: <span class="text-[#00C6FF]">${esc(sub.applicationNumber || "N/A")}</span> • CENTER: <span class="text-[#FFB84D]">${esc(sub.centerCode || "N/A")}</span>
+              </p>
+              ${rep.overallRemarks ? `<p class="text-sm italic border-l-2 border-[#00C6FF] pl-3 text-[#F8FAFC]/85 max-w-2xl">“${esc(rep.overallRemarks)}”</p>` : ""}
+            </div>
+            <div class="flex items-center gap-4 shrink-0">
+              <div class="px-5 py-4 rounded-2xl bg-[#050F1E]/80 border border-[#00C6FF]/35 text-center">
+                <span class="font-mono-code text-[10px] text-[#94A3B8] block">MARKS</span>
+                <span class="font-mono-code text-3xl font-extrabold text-neon-gradient block">${rep.totalMarksObtained ?? 0}<span class="text-base text-[#94A3B8]">/${rep.maxMarks ?? 0}</span></span>
+                <span class="font-mono-code text-xs text-[#00C6FF]">${Number(rep.percentage || 0).toFixed(1)}%</span>
+              </div>
+              <div class="px-5 py-4 rounded-2xl bg-[#00F5A0]/10 border border-[#00F5A0]/45 text-center">
+                <span class="font-mono-code text-[10px] text-[#00F5A0] block">GRADE</span>
+                <span class="font-mono-code text-3xl font-extrabold text-[#00F5A0] block">${esc(rep.grade || "—")}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="glass-card-subtle rounded-2xl p-5"><h3 class="font-mono-code text-xs font-bold text-[#FF5C77] mb-2">WEAK CHAPTERS</h3><ul class="text-xs space-y-1 list-disc pl-4">${(rep.weakChapters?.length ? rep.weakChapters : diag.weakAreas).map((x) => `<li>${esc(x)}</li>`).join("") || "<li class='list-none text-[#94A3B8]'>None flagged</li>"}</ul></div>
+            <div class="glass-card-subtle rounded-2xl p-5"><h3 class="font-mono-code text-xs font-bold text-[#FFB84D] mb-2">COMMON MISTAKES</h3><ul class="text-xs space-y-1 list-disc pl-4">${(diag.commonMistakes || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li class='list-none text-[#94A3B8]'>None noted</li>"}</ul></div>
+            <div class="glass-card-subtle rounded-2xl p-5"><h3 class="font-mono-code text-xs font-bold text-[#00F5A0] mb-2">IMPROVEMENT PLAN</h3><ul class="text-xs space-y-1 list-disc pl-4">${(diag.improvementPlan || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li class='list-none text-[#94A3B8]'>Keep it up</li>"}</ul></div>
+          </div>
+
+          ${bt ? `
+            <div class="glass-card-subtle rounded-2xl overflow-hidden border border-[#00C6FF]/25">
+              <button onclick="toggleAuditLog()" class="w-full px-5 py-3 flex items-center justify-between text-left font-mono-code text-xs font-bold text-[#00C6FF] cursor-pointer">
+                <span>View Stage 1 Blind OCR Transcript (Audit Log — ${(bt.transcriptions || []).length} Qs detected)</span>
+                <span class="text-[#00F5A0]">${state.showAuditLog ? "Hide ▲" : "Inspect ▼"}</span>
+              </button>
+              ${state.showAuditLog ? `
+                <div class="px-5 pb-5 pt-2 border-t border-[#00C6FF]/15 space-y-2 bg-[#050F1E]/60 max-h-64 overflow-y-auto">
+                  ${(bt.transcriptions || []).map((t) => `
+                    <div class="p-3 rounded-xl bg-[#08162C]/80 border border-[#00C6FF]/20 font-mono-code text-xs">
+                      <div class="text-[#00F5A0] font-bold mb-1">Q.${esc(t.questionNo)} (Page ${t.pageNo}) ${t.isCrossedOut ? "[CROSSED OUT]" : ""}</div>
+                      <div class="text-[#F8FAFC]/85 whitespace-pre-wrap">${esc(t.verbatimWork)}</div>
+                    </div>
+                  `).join("") || `<p class="font-mono-code text-xs text-[#FF5C77]">No handwritten attempts detected.</p>`}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          <div class="glass-card rounded-3xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-[#00C6FF]/20 bg-[#050F1E]/80 font-bold text-neon-gradient">
+              Student Solution vs. Official Answer Key (CBSE Step-Marking)
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-[#00C6FF]/20 bg-[#050F1E]/50 font-mono-code text-[11px] uppercase text-[#94A3B8]">
+                    <th class="py-3 px-4">Q.No &amp; Score</th>
+                    <th class="py-3 px-4">Student Solution</th>
+                    <th class="py-3 px-4">Official Answer Key</th>
+                    <th class="py-3 px-4">Step-Marking &amp; Feedback</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10">
+                  ${breakdown.map((q) => `
+                    <tr class="align-top hover:bg-[#00C6FF]/5">
+                      <td class="py-3.5 px-4 whitespace-nowrap space-y-1">
+                        <div class="font-mono-code font-bold">${esc(q.questionNumber)}</div>
+                        <div class="inline-block px-2 py-0.5 rounded-full bg-[#00C6FF]/15 border border-[#00C6FF]/40 font-mono-code text-xs text-[#00C6FF]">${q.marksAwarded} / ${q.maxMarks}</div>
+                        <div>${qStatusBadgeHtml(q.status || "GRADED")}</div>
+                      </td>
+                      <td class="py-3.5 px-4 max-w-xs text-[#F8FAFC]/85">${esc(q.studentSolutionSummary)}</td>
+                      <td class="py-3.5 px-4 max-w-xs text-[#F8FAFC]/85">${esc(q.answerKeySolutionSummary)}</td>
+                      <td class="py-3.5 px-4 max-w-sm"><p class="font-semibold">${esc(q.stepMarkingNotes)}</p><p class="text-xs text-[#94A3B8] mt-1">${esc(q.feedback)}</p></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      if (!state.ready) {
+        root.innerHTML = `<div class="min-h-screen flex items-center justify-center"><div class="glass-card rounded-3xl px-8 py-6 font-mono-code text-xs text-[#00C6FF]">Initializing CBSE Portal...</div></div>`;
+        return;
+      }
+      if (!state.session) {
+        root.innerHTML = renderLogin();
+        return;
+      }
+      let mainHtml = "";
+      if (state.selectedReport) mainHtml = renderReportView();
+      else if (state.activeExam && state.candidateDetails) mainHtml = renderActiveExamHall();
+      else if (state.session.role === "teacher") mainHtml = renderTeacherDashboard();
+      else mainHtml = renderStudentDashboard();
+
+      root.innerHTML = `
+        ${renderHeader()}
+        ${renderWallLamp(true)}
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 pb-12 relative z-10">${mainHtml}</main>
+      `;
+
+      // Mount PDF.js canvas if inside Active Exam Hall
+      if (state.activeExam && state.candidateDetails && !state.selectedReport) {
+        mountCanvasPdfViewer("hall-pdf-viewer", state.examQpBase64, state.activeExam.qpFileName || "Question_Paper.pdf", "h-[540px]");
+      }
+    }
+
+    // =========================================================================
+    // 10. INTERACTIVE HANDLERS & MODALS
+    // =========================================================================
+    window.setLoginRole = (r) => { state.loginRole = r; state.loginError = ""; render(); };
+    window.toggleLoginPass = () => { state.loginShowPass = !state.loginShowPass; render(); };
+    window.quickFill = (r) => {
+      state.loginRole = r;
+      state.loginError = "";
+      render();
+      document.getElementById("login-id").value = DEMO_CREDENTIALS[r].id;
+      document.getElementById("login-pass").value = DEMO_CREDENTIALS[r].passcode;
+    };
+    window.handleLoginSubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById("login-id").value.trim();
+      const pass = document.getElementById("login-pass").value.trim();
+      const target = DEMO_CREDENTIALS[state.loginRole];
+      if (id === target.id && pass === target.passcode) {
+        state.session = { role: state.loginRole, id: target.id, name: target.name };
+        state.loginError = "";
+        render();
+      } else {
+        state.loginError = `Invalid credentials. Use ID "${target.id}" & Passcode "${target.passcode}".`;
+        render();
+      }
+    };
+    window.logout = () => {
+      state.session = null;
+      state.activeExam = null;
+      state.selectedReport = null;
+      render();
+    };
+
+    window.setTeacherTab = (t) => { state.teacherTab = t; render(); };
+    window.setAnalyticsFilter = (v) => { state.analyticsFilter = v; render(); };
+    window.askDeleteSubmission = (id) => { state.confirmDeleteSubId = id; render(); };
+    window.cancelDeleteSubmission = () => { state.confirmDeleteSubId = null; render(); };
+    window.confirmDeleteSubmission = async (id) => {
+      await Store.deleteSubmission(id);
+      state.confirmDeleteSubId = null;
+      showToast("Submission deleted permanently.", "info");
+      render();
+    };
+
+    window.handleDraftPdf = async (e, kind) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.type !== "application/pdf") return showToast("Please select a valid .pdf file.", "error");
+      if (file.size > MAX_PDF_BYTES) return showToast("PDF must be under 700KB.", "error");
+      const { base64 } = await readFileAsBase64(file);
+      if (kind === "qp") state.draftQpFile = { name: file.name, base64 };
+      else state.draftAkFile = { name: file.name, base64 };
+      showToast(`${file.name} loaded.`, "success");
+      render();
+    };
+
+    window.handleCreateExam = async (e) => {
+      e.preventDefault();
+      if (!state.draftQpFile || !state.draftAkFile) {
+        return showToast("Upload both Question Paper PDF and Answer Key PDF.", "error");
+      }
+      const startTime = new Date(document.getElementById("ex-start").value).getTime();
+      const endTime = new Date(document.getElementById("ex-end").value).getTime();
+      if (endTime <= startTime) return showToast("End time must be after Start time.", "error");
+
+      const qpFileId = await Store.saveFile("question_paper", state.draftQpFile.name, state.draftQpFile.base64);
+      const akFileId = await Store.saveFile("answer_key", state.draftAkFile.name, state.draftAkFile.base64);
+
+      await Store.addExam({
+        title: document.getElementById("ex-title").value.trim(),
+        subject: document.getElementById("ex-subject").value.trim(),
+        maxMarks: Number(document.getElementById("ex-marks").value),
+        startTime,
+        endTime,
+        instructions: document.getElementById("ex-inst").value.trim(),
+        qpFileId,
+        qpFileName: state.draftQpFile.name,
+        akFileId,
+        akFileName: state.draftAkFile.name,
+        autoPurgeQp: document.getElementById("ex-purge-qp").checked,
+        autoPurgeAk: document.getElementById("ex-purge-ak").checked,
+        pdfPurged: false,
+        createdAt: Date.now()
+      });
+
+      state.draftQpFile = null;
+      state.draftAkFile = null;
+      state.teacherTab = "manage";
+      showToast("Exam scheduled & PDFs vaulted!", "success");
+      render();
+    };
+
+    window.reuploadQp = async (e, examId) => {
+      const file = e.target.files?.[0];
+      if (!file || file.size > MAX_PDF_BYTES) return showToast("Select a PDF under 700KB.", "error");
+      const { base64 } = await readFileAsBase64(file);
+      const qpFileId = await Store.saveFile("question_paper", file.name, base64);
+      await Store.updateExam(examId, { qpFileId, qpFileName: file.name, pdfPurged: false, pdfPurgedAt: null });
+      showToast("Question Paper PDF restored!", "success");
+    };
+
+    window.deleteExam = async (examId) => {
+      const ex = state.exams.find((x) => x.id === examId);
+      if (ex?.qpFileId) await Store.deleteFile(ex.qpFileId);
+      if (ex?.akFileId) await Store.deleteFile(ex.akFileId);
+      await Store.deleteExam(examId);
+      showToast("Exam deleted.", "info");
+    };
+
+    window.previewFile = async (fileId, title) => {
+      const data = await Store.getFile(fileId);
+      if (!data) return showToast("PDF was purged or not found.", "error");
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="glass-card rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-3.5 bg-[#050F1E]/90 border-b border-[#00C6FF]/25 flex items-center justify-between">
+              <h3 class="font-bold text-sm truncate">${esc(title)}</h3>
+              <button onclick="closeModal()" class="text-[#94A3B8] hover:text-white cursor-pointer">✕</button>
+            </div>
+            <div id="modal-pdf-viewer" class="flex-1 overflow-hidden"></div>
+          </div>
+        </div>
+      `;
+      mountCanvasPdfViewer("modal-pdf-viewer", data.base64, data.fileName || "document.pdf", "h-[72vh]");
+    };
+
+    window.openCandidateModal = (examId) => {
+      const ex = state.exams.find((x) => x.id === examId);
+      if (!ex) return;
+      document.getElementById("modal-root").innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div class="glass-card rounded-3xl max-w-md w-full p-7 space-y-5">
+            <div>
+              <span class="font-mono-code text-[10px] uppercase text-[#00F5A0] font-bold">CBSE Hall Entry Gate</span>
+              <h3 class="text-2xl font-extrabold text-neon-gradient mt-0.5">Candidate Verification</h3>
+              <p class="text-xs text-[#94A3B8] mt-1">${esc(ex.title)}</p>
+            </div>
+            <form onsubmit="confirmCandidateEntry(event, '${ex.id}')" class="space-y-3.5">
+              <input id="cand-name" type="text" required placeholder="Student Full Name (e.g. Aarav Sharma)" class="input-glass-pill w-full px-5 py-3 text-sm" />
+              <input id="cand-app" type="text" required placeholder="Application Number (e.g. CBSE2027-10482)" class="input-glass-pill w-full px-5 py-3 text-sm font-mono-code" />
+              <input id="cand-center" type="text" required placeholder="Center Code (e.g. 54102)" class="input-glass-pill w-full px-5 py-3 text-sm font-mono-code" />
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="btn-glass-pill px-4 py-2 text-xs cursor-pointer">Cancel</button>
+                <button type="submit" class="btn-neon-pill px-6 py-2 text-xs cursor-pointer">Verify &amp; Unlock Hall</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    };
+
+    window.confirmCandidateEntry = async (e, examId) => {
+      e.preventDefault();
+      const ex = state.exams.find((x) => x.id === examId);
+      state.candidateDetails = {
+        candidateName: document.getElementById("cand-name").value.trim(),
+        applicationNumber: document.getElementById("cand-app").value.trim(),
+        centerCode: document.getElementById("cand-center").value.trim()
+      };
+      state.activeExam = ex;
+      state.handwrittenPages = [];
+      closeModal();
+
+      const qp = await Store.getFile(ex.qpFileId);
+      const ak = await Store.getFile(ex.akFileId);
+      state.examQpBase64 = qp?.base64 || null;
+      state.examAkBase64 = ak?.base64 || null;
+      render();
+    };
+
+    window.exitExamHall = () => {
+      state.activeExam = null;
+      state.candidateDetails = null;
+      state.handwrittenPages = [];
+      render();
+    };
+
+    window.handleHandwrittenUpload = async (e) => {
+      const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith("image/"));
+      if (!files.length) return;
+      const compressed = await Promise.all(files.map((f) => compressHandwrittenImage(f, 1600, 0.82)));
+      state.handwrittenPages.push(...compressed);
+      showToast(`Added ${compressed.length} handwritten page(s).`, "success");
+      render();
+    };
+
+    window.removeHandwrittenPage = (id) => {
+      state.handwrittenPages = state.handwrittenPages.filter((p) => p.id !== id);
+      render();
+    };
+
+    window.submitAndEvaluate = async () => {
+      if (!getActiveGeminiKey()) {
+        openSetupModal();
+        return showToast("Please add your FREE Gemini API Key in Settings first!", "error");
+      }
+      state.evaluating = true;
+      state.evalStep = "Stage 1/3: Blind OCR Transcription (Reading student ink only)...";
+      render();
+
+      try {
+        const blindTranscript = await runStage1BlindTranscription(state.handwrittenPages);
+
+        state.evalStep = "Stage 2/3: Strict CBSE Step-Marking against Official Answer Key...";
+        render();
+        const stage2 = await runStage2StrictCbseGrading({
+          exam: state.activeExam,
+          akBase64: state.examAkBase64,
+          blindTranscript,
+          studentPages: state.handwrittenPages
+        });
+
+        state.evalStep = "Stage 3/3: Running Deterministic JS Post-Processing Audit...";
+        render();
+        const aiReport = runStage3DeterministicAudit({
+          exam: state.activeExam,
+          blindTranscript,
+          stage2Result: stage2
+        });
+
+        const ex = state.activeExam;
+        const shouldPurgeQp = ex.autoPurgeQp !== false;
+        const shouldPurgeAk = ex.autoPurgeAk === true;
+        const purgedAt = new Date().toISOString();
+
+        if (shouldPurgeQp && ex.qpFileId) {
+          await Store.deleteFile(ex.qpFileId);
+          await Store.updateExam(ex.id, {
+            qpFileId: null,
+            pdfPurged: true,
+            pdfPurgedAt: purgedAt,
+            pdfPurgedAfterStudent: `${state.candidateDetails.candidateName} (${state.candidateDetails.applicationNumber})`
+          });
+        }
+        if (shouldPurgeAk && ex.akFileId) {
+          await Store.deleteFile(ex.akFileId);
+          await Store.updateExam(ex.id, { akFileId: null, akPurged: true });
+        }
+
+        const savedSub = await Store.addSubmission({
+          examId: ex.id,
+          examTitle: ex.title,
+          subject: ex.subject,
+          studentId: state.session.id,
+          studentName: state.candidateDetails.candidateName,
+          candidateName: state.candidateDetails.candidateName,
+          applicationNumber: state.candidateDetails.applicationNumber,
+          centerCode: state.candidateDetails.centerCode,
+          pageCount: state.handwrittenPages.length,
+          submittedAt: Date.now(),
+          pdfPurged: shouldPurgeQp,
+          pdfPurgedAt: shouldPurgeQp ? purgedAt : null,
+          blindTranscription: blindTranscript,
+          aiReport
+        });
+
+        state.activeExam = null;
+        state.candidateDetails = null;
+        state.examQpBase64 = null;
+        state.examAkBase64 = null;
+        state.handwrittenPages = [];
+        state.selectedReport = savedSub;
+        showToast("Graded & Auto-Purged! Evaluation Report Ready.", "success");
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "AI Evaluation failed.", "error");
+      } finally {
+        state.evaluating = false;
+        state.evalStep = "";
+        render();
+      }
+    };
+
+    window.openReport = (subId) => {
+      state.selectedReport = state.submissions.find((s) => s.id === subId) || null;
+      state.showAuditLog = false;
+      render();
+    };
+    window.closeReport = () => { state.selectedReport = null; render(); };
+    window.toggleAuditLog = () => { state.showAuditLog = !state.showAuditLog; render(); };
+    window.downloadCurrentReport = () => { if (state.selectedReport) downloadIndividualPdf(state.selectedReport); };
+
+    // Zero-Firebase Settings Modal (Gemini Key + Optional Google Sheet Sync)
+    window.openSetupModal = () => {
+      const saved = getSavedUserConfig();
+      const activeKey = saved.geminiApiKey || PORTAL_CONFIG.geminiApiKey || "";
+      const activeUrl = saved.googleScriptUrl || PORTAL_CONFIG.googleScriptUrl || "";
+      document.getElementById("modal-root").innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div class="glass-card rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="font-mono-code text-[10px] text-[#00F5A0] uppercase font-bold">100% Free • Zero Firebase • No Auth</span>
+                <h3 class="text-xl font-extrabold text-neon-gradient">Portal Settings</h3>
+              </div>
+              <button onclick="closeModal()" class="text-[#94A3B8] hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="saveCloudSetup(event)" class="space-y-4 text-xs">
+              <div>
+                <label class="block font-mono-code text-[#00C6FF] mb-1">1. Gemini API Key (aistudio.google.com/apikey)</label>
+                <input id="cfg-gemini" type="text" value="${esc(activeKey)}" placeholder="AIzaSy..." class="input-glass w-full px-3.5 py-2.5 font-mono-code" />
+                <p class="text-[11px] text-[#94A3B8] mt-1">Pre-filled with your key. If you ever see a 400/403 API error, paste a free AI Studio key (starts with AIzaSy...).</p>
+              </div>
+              <div>
+                <label class="block font-mono-code text-[#00F5A0] mb-1">2. OPTIONAL: Free Google Sheet Web App URL (Cross-Device Sync)</label>
+                <input id="cfg-gsheet" type="url" value="${esc(activeUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="input-glass w-full px-3.5 py-2.5 font-mono-code" />
+                <p class="text-[11px] text-[#94A3B8] mt-1">Leave blank to run locally on one device. To sync exams between your laptop and students' phones without Firebase, deploy a free Google Apps Script Web App and paste its URL here.</p>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="btn-glass-pill px-4 py-2 cursor-pointer">Cancel</button>
+                <button type="submit" class="btn-neon-pill px-6 py-2 cursor-pointer">Save Settings</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    };
+
+    window.saveCloudSetup = (e) => {
+      e.preventDefault();
+      const geminiApiKey = document.getElementById("cfg-gemini").value.trim();
+      const googleScriptUrl = document.getElementById("cfg-gsheet").value.trim();
+      localStorage.setItem("cbse_portal_user_config", JSON.stringify({ geminiApiKey, googleScriptUrl }));
+      closeModal();
+      showToast("Settings saved! Reloading portal...", "success");
+      setTimeout(() => location.reload(), 600);
+    };
+
+    window.closeModal = () => { document.getElementById("modal-root").innerHTML = ""; };
+
+    // =========================================================================
+    // 11. BOOTSTRAP (ONLINE TIME SYNC + CLOUD INIT)
+    // =========================================================================
+    async function boot() {
+      await Store.init();
+      Store.subscribe(
+        (exams) => { state.exams = exams; render(); },
+        (subs) => { state.submissions = subs; render(); }
+      );
+      state.ready = true;
+      render();
+
+      // Sync Online Server Time
+      try {
+        const res = await fetch("https://worldtimeapi.org/api/timezone/Asia/Kolkata");
+        if (res.ok) {
+          const data = await res.json();
+          const serverMs = new Date(data.datetime).getTime();
+          if (!isNaN(serverMs)) {
+            state.timeOffset = serverMs - Date.now();
+            state.timeSynced = true;
+          }
+        }
+      } catch {}
+
+      setInterval(() => {
+        state.nowMs = Date.now() + state.timeOffset;
+        document.querySelectorAll(".live-clock").forEach((el) => {
+          el.textContent = formatDateTime(state.nowMs);
+        });
+      }, 1000);
+    }
+
+    boot();
+  </script>
+</body>
+</html>
